@@ -47,5 +47,5 @@ Use only on networks you are authorized to inspect.
 
 ## Connect
 
-[LinkedIn — Nikita Chistyakov](https://www.linkedin.com/in/%D0%BD%D0%B8%D0%BA%D0%B8%D1%82%D0%B0-%D1%87%D0%B8%D1%81%D1%82%D1%8F%D0%BA%D0%BE%D0%B2-012164384/) · GitHub `@m1stica1`
+[LinkedIn — Nikita Chistyakov](https://www.linkedin.com/in/nikita-chistyakov-devops/) · GitHub `@m1stica1`
 
