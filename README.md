@@ -19,7 +19,18 @@ I enjoy making infrastructure repeatable, simplifying deployments, troubleshooti
 
 **Currently growing:** Kubernetes · Terraform · observability
 
-## Featured project
+## DevOps learning labs
+
+Two reproducible, AI-assisted exercises with local acceptance checks, created to practice the underlying engineering concepts.
+
+| Lab | What to reproduce | Local verification |
+| --- | --- | --- |
+| [Local Release & Rollback](https://github.com/m1stica1/devops-release-lab) | HTTP health-gated manifest promotion, rejected candidate, rollback, Docker Compose and CI configuration | 6 tests passed |
+| [Ansible Configuration Management](https://github.com/m1stica1/ansible-config-lab) | Configuration validation, handler on change, idempotency, live revision check | 3 scenarios passed, including expected invalid candidate rejection |
+
+These are learning projects, not production deployments. Hosted CI and container validation are documented separately from local results.
+
+## Additional project
 
 ### [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins)
 
@@ -33,17 +44,6 @@ A local network inventory and diagnostics toolkit with a Python backend and brow
 Use only on networks you are authorized to inspect.
 
 [Explore the repository →](https://github.com/m1stica1/Helper-for-SysAdmins)
-
-## DevOps learning labs
-
-Two reproducible, AI-assisted exercises with local acceptance checks, created to practice the underlying engineering concepts.
-
-| Lab | What to reproduce | Local verification |
-| --- | --- | --- |
-| [Local Release & Rollback](https://github.com/m1stica1/devops-release-lab) | HTTP health-gated manifest promotion, rejected candidate, rollback, Docker Compose and CI configuration | 6 tests passed |
-| [Ansible Configuration Management](https://github.com/m1stica1/ansible-config-lab) | Configuration validation, handler on change, idempotency, live revision check | 3 scenarios passed, including expected invalid candidate rejection |
-
-These are learning projects, not production deployments. Hosted CI and container validation are documented separately from local results.
 
 ## Connect
 
