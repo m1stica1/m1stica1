@@ -1,11 +1,11 @@
-![Nikita Chistyakov — Systems Administration and DevOps](assets/devops-portfolio-banner.svg)
+![Nikita Chistyakov — Systems Administration and DevOps](https://raw.githubusercontent.com/m1stica1/m1stica1/df7149ac54d30a7ffb277dafebd39a33eaa76057/assets/devops-portfolio-banner.svg)
 
 ## About
 
 Systems administrator with **3+ years in IT**, focused on DevOps, infrastructure automation, and reliable service operations. My experience includes Linux administration, network troubleshooting, GitLab CI/CD, Kubernetes configuration, and internal workflow automation.
 
 **Target roles:** DevOps Engineer · Infrastructure Engineer · Linux Systems Engineer  
-**Open to relocation to Germany.**
+**Open to relocation.**
 
 ## Portfolio
 
