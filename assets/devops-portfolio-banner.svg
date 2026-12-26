@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title description">
+  <title id="title">Nikita Chistyakov — Systems Administration and DevOps</title>
+  <desc id="description">Graphite and teal engineering portfolio banner with an abstract infrastructure network. Systems administration, DevOps and infrastructure automation. Open to relocation to Germany.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111820"/>
+      <stop offset="0.58" stop-color="#0b131b"/>
+      <stop offset="1" stop-color="#102b30"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".84" cy=".50" r=".55">
+      <stop offset="0" stop-color="#1b665e" stop-opacity=".43"/>
+      <stop offset="1" stop-color="#0b181e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#21363e"/>
+      <stop offset="1" stop-color="#11232b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#79edcd"/>
+      <stop offset="1" stop-color="#4bb9b9"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#90d5cc" stroke-opacity=".065"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="340" rx="26"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="340" fill="url(#background)"/>
+    <rect width="1200" height="340" fill="url(#glow)"/>
+    <rect x="751" width="449" height="340" fill="url(#grid)"/>
+    <path d="M751 0V340" stroke="#a9e3da" stroke-opacity=".13"/>
+    <path d="M0 0H600" stroke="url(#accent)" stroke-width="4"/>
+    <path d="M765 16H1183V324H765" fill="none" stroke="#8fd3c7" stroke-opacity=".11"/>
+    <path d="M1161 16h22v22M1161 324h22v-22" fill="none" stroke="#75dfc5" stroke-width="2" stroke-opacity=".8"/>
+
+    <g font-family="Arial, Helvetica, sans-serif">
+      <rect x="48" y="34" width="278" height="35" rx="17.5" fill="#132a2e" stroke="#32675e"/>
+      <circle cx="69" cy="51.5" r="5" fill="#79edcd"/>
+      <text x="84" y="57.5" fill="#a5efdc" font-size="15" font-weight="700" letter-spacing="1.5">ENGINEERING PORTFOLIO</text>
+      <text x="48" y="137" fill="#f3f7fa" font-size="58" font-weight="700" letter-spacing="-1.7">Nikita Chistyakov</text>
+      <text x="50" y="180" fill="#d2e0e5" font-size="29" font-weight="500">Systems Administration &amp; DevOps</text>
+      <text x="51" y="212" fill="#9db0bb" font-size="21">Infrastructure automation · reliable delivery</text>
+      <path d="M51 235H698" stroke="#425960" stroke-width="1"/>
+
+      <g font-size="17" font-weight="700" letter-spacing=".3">
+        <rect x="51" y="253" width="90" height="34" rx="6" fill="#172930" stroke="#385657"/>
+        <text x="96" y="275" text-anchor="middle" fill="#b5e5dd">LINUX</text>
+        <rect x="151" y="253" width="104" height="34" rx="6" fill="#172930" stroke="#385657"/>
+        <text x="203" y="275" text-anchor="middle" fill="#b5e5dd">DOCKER</text>
+        <rect x="265" y="253" width="147" height="34" rx="6" fill="#172930" stroke="#385657"/>
+        <text x="338.5" y="275" text-anchor="middle" fill="#b5e5dd">GITLAB CI/CD</text>
+        <rect x="422" y="253" width="114" height="34" rx="6" fill="#172930" stroke="#385657"/>
+        <text x="479" y="275" text-anchor="middle" fill="#b5e5dd">ANSIBLE</text>
+      </g>
+      <text x="51" y="313" fill="#91aaaf" font-size="15.5" font-weight="600" letter-spacing=".7">OPEN TO RELOCATION TO GERMANY</text>
+    </g>
+
+    <!-- Abstract infrastructure topology: visual motif, not a deployment claim. -->
+    <g transform="translate(766 0)">
+      <g fill="none" stroke="#82e6cd" stroke-opacity=".36" stroke-width="1.6">
+        <path d="M38 79H103V126H152M38 260H103V213H152"/>
+        <path d="M268 126H315V79H389M268 213H315V260H389"/>
+        <path d="M209 34V87M209 253V307"/>
+      </g>
+      <g fill="#a6e9d8">
+        <circle cx="38" cy="79" r="3.5"/><circle cx="38" cy="260" r="3.5"/>
+        <circle cx="389" cy="79" r="3.5"/><circle cx="389" cy="260" r="3.5"/>
+        <circle cx="209" cy="34" r="3.5"/><circle cx="209" cy="307" r="3.5"/>
+      </g>
+
+      <g fill="#172f35" stroke="#578d83" stroke-width="1.5">
+        <rect x="45" y="59" width="82" height="47" rx="9"/>
+        <rect x="45" y="236" width="82" height="47" rx="9"/>
+        <rect x="291" y="59" width="82" height="47" rx="9"/>
+        <rect x="291" y="236" width="82" height="47" rx="9"/>
+      </g>
+      <g fill="none" stroke="#9ce6d0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M66 74l9 8-9 8M81 91h19"/>
+        <path d="M66 253h42M66 266h42"/><circle cx="71" cy="253" r="3" fill="#9ce6d0"/><circle cx="71" cy="266" r="3" fill="#9ce6d0"/>
+        <rect x="312" y="69" width="43" height="27" rx="3"/><path d="M319 82h11l5-6 7 11 5-5h4"/>
+        <path d="M333 244l18 10v17l-18 10-18-10v-17zM333 263v18M315 254l18 9 18-9"/>
+      </g>
+
+      <rect x="152" y="87" width="116" height="166" rx="17" fill="#091b20" stroke="#79d5c1" stroke-width="1.5"/>
+      <rect x="160" y="95" width="100" height="150" rx="13" fill="url(#panel)"/>
+      <g fill="none" stroke="url(#accent)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M210 114l35 19-35 19-35-19z" stroke-width="2.5"/>
+        <path d="M175 146l35 19 35-19M175 160l35 19 35-19" stroke-width="2.5" opacity=".8"/>
+        <path d="M190 193h40" stroke-width="1.2" stroke-opacity=".65"/>
+      </g>
+      <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+        <text x="210" y="215" fill="#ecf8f6" font-size="15" font-weight="700" letter-spacing=".8">BUILD</text>
+        <text x="210" y="233" fill="#9ad5cc" font-size="12" font-weight="600" letter-spacing="1.4">OPERATE</text>
+      </g>
+      <g fill="#70e7c9"><circle cx="152" cy="126" r="3.5"/><circle cx="152" cy="213" r="3.5"/><circle cx="268" cy="126" r="3.5"/><circle cx="268" cy="213" r="3.5"/></g>
+    </g>
+  </g>
+  <rect x="1" y="1" width="1198" height="338" rx="25" fill="none" stroke="#557379" stroke-opacity=".75" stroke-width="2"/>
+</svg>
