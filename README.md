@@ -1,4 +1,4 @@
-![Nikita Chistyakov — Systems Administration and DevOps](assets/profile-banner.svg)
+![Nikita Chistyakov — Systems Administration and DevOps](assets/devops-portfolio-banner.svg)
 
 ## About
 
