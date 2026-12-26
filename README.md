@@ -2,50 +2,37 @@
 
 ## About
 
-I am a systems administrator with 3+ years of IT experience, focused on **DevOps, infrastructure automation and reliable service operations**.
+Systems administrator with **3+ years in IT**, focused on DevOps, infrastructure automation, and reliable service operations. My experience includes Linux administration, network troubleshooting, GitLab CI/CD, Kubernetes configuration, and internal workflow automation.
 
-I enjoy making infrastructure repeatable, simplifying deployments, troubleshooting Linux and network issues, and turning manual tasks into small, maintainable tools.
+**Target roles:** DevOps Engineer · Infrastructure Engineer · Linux Systems Engineer  
+**Open to relocation to Germany.**
 
-**Open to DevOps and Infrastructure Engineer opportunities in Germany · remote-first · open to relocation.**
+## Portfolio
+
+Start with these reproducible, AI-assisted learning labs. Each repository explains the architecture, setup, acceptance checks, and limitations.
+
+| Project | Engineering focus | Local verification |
+| --- | --- | --- |
+| [Release & Rollback Lab](https://github.com/m1stica1/devops-release-lab) | Health-gated release promotion, atomic manifest updates, rejected candidates, rollback, CI | 6 tests passed |
+| [Ansible Configuration Lab](https://github.com/m1stica1/ansible-config-lab) | Configuration validation, change-triggered handlers, idempotency, live revision checks | 3 acceptance scenarios passed |
+
+The labs are learning projects, not commercial deployments. Hosted CI and container validation are documented separately from local results.
 
 ## Technical focus
 
 | Area | Tools and practices |
 | --- | --- |
-| Systems & networking | Linux (Ubuntu, Debian), SSH, DNS, VPN, VLAN, MikroTik |
-| Containers & delivery | Docker, Docker Compose, Git, GitLab CI/CD, Nginx |
+| Systems & networking | Linux (Ubuntu, Debian), Windows Server, Active Directory, SSH, DNS, VPN, VLAN, MikroTik |
+| Containers & delivery | Docker, Docker Compose, Kubernetes configuration, Git, GitLab CI/CD, Nginx |
 | Automation | Ansible, Bash, Python, REST APIs, n8n |
-| Data & operations | PostgreSQL, monitoring, troubleshooting, safe rollbacks |
+| Operations | PostgreSQL, monitoring and alerting, troubleshooting, safe rollbacks |
 
-**Currently growing:** Kubernetes · Terraform · observability
-
-## DevOps learning labs
-
-Two reproducible, AI-assisted exercises with local acceptance checks, created to practice the underlying engineering concepts.
-
-| Lab | What to reproduce | Local verification |
-| --- | --- | --- |
-| [Local Release & Rollback](https://github.com/m1stica1/devops-release-lab) | HTTP health-gated manifest promotion, rejected candidate, rollback, Docker Compose and CI configuration | 6 tests passed |
-| [Ansible Configuration Management](https://github.com/m1stica1/ansible-config-lab) | Configuration validation, handler on change, idempotency, live revision check | 3 scenarios passed, including expected invalid candidate rejection |
-
-These are learning projects, not production deployments. Hosted CI and container validation are documented separately from local results.
+**Currently developing:** Kubernetes operations, Terraform, observability and DevSecOps.
 
 ## Additional project
 
-### [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins)
-
-A local network inventory and diagnostics toolkit with a Python backend and browser UI.
-
-- Device records, ownership, location and observation history
-- DNS and connectivity diagnostics, subnet calculations
-- Local inventory and JSON export
-- Light and dark themes
-
-Use only on networks you are authorized to inspect.
-
-[Explore the repository →](https://github.com/m1stica1/Helper-for-SysAdmins)
+[Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) — a local network inventory and diagnostics toolkit with a Python backend and browser-based UI. Includes device records, observation history, DNS and connectivity diagnostics, subnet calculations, and JSON export. Use only on networks you are authorized to inspect.
 
 ## Connect
 
 [LinkedIn — Nikita Chistyakov](https://www.linkedin.com/in/nikita-chistyakov-devops/) · GitHub `@m1stica1`
-
