@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title description">
   <title id="title">Nikita Chistyakov — Systems Administration and DevOps</title>
-  <desc id="description">Graphite and teal engineering portfolio banner with an abstract infrastructure network. Systems administration, DevOps and infrastructure automation. Open to relocation to Germany.</desc>
+  <desc id="description">Graphite and teal engineering portfolio banner with an abstract infrastructure network. Systems administration, DevOps and infrastructure automation. Open to relocation.</desc>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#111820"/>
@@ -53,7 +53,7 @@
         <rect x="422" y="253" width="114" height="34" rx="6" fill="#172930" stroke="#385657"/>
         <text x="479" y="275" text-anchor="middle" fill="#b5e5dd">ANSIBLE</text>
       </g>
-      <text x="51" y="313" fill="#91aaaf" font-size="15.5" font-weight="600" letter-spacing=".7">OPEN TO RELOCATION TO GERMANY</text>
+      <text x="51" y="313" fill="#91aaaf" font-size="15.5" font-weight="600" letter-spacing=".7">OPEN TO RELOCATION</text>
     </g>
 
     <!-- Abstract infrastructure topology: visual motif, not a deployment claim. -->
