@@ -4,6 +4,20 @@ I'm **Nikita**, a systems administrator with **3+ years in IT**. I manage Linux 
 
 [Connect on LinkedIn](https://www.linkedin.com/in/nikita-chistyakov-devops/) · Open to relocation for **DevOps, infrastructure and Linux systems roles**.
 
+## Infrastructure and observability
+
+### [Terraform Service Discovery](https://github.com/m1stica1/m1stica1/tree/main/terraform-discovery)
+
+A Terraform module turns a service catalog into Prometheus scrape targets. When a manual edit removes checkout, the next plan detects drift. Applying the plan restores the file byte for byte.
+
+[Module](https://github.com/m1stica1/m1stica1/blob/main/terraform-discovery/modules/discovery/main.tf) · [Drift recovery](https://github.com/m1stica1/m1stica1/tree/main/terraform-discovery#drift-recovery) · [7 Terraform tests](https://github.com/m1stica1/m1stica1/blob/main/terraform-discovery/tests/catalog.tftest.hcl)
+
+### [Checkout Monitoring · Prometheus & Grafana](https://github.com/m1stica1/m1stica1/tree/main/prometheus-grafana)
+
+The service stays reachable while simulated **5xx errors climb from 1% to 10%** and p95 latency rises from 100 ms to 1 s. The dashboard distinguishes this failure from a missing scrape target. Run it on its own or connect the Terraform catalog.
+
+[Incident timeline](https://github.com/m1stica1/m1stica1/tree/main/prometheus-grafana#checkout-monitoring-with-prometheus-and-grafana) · [Dashboard](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/grafana/dashboards/checkout.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/prometheus/rules.yml) · [Live check](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/tests/check_stack.py)
+
 ## Reliability labs
 
 ### [SLO Incident Replay](https://github.com/m1stica1/m1stica1/tree/main/slo-replay)
@@ -19,7 +33,7 @@ Can a backup pass an integrity check and still be wrong? A **one-cent discrepanc
 [Recovery scenarios](https://github.com/m1stica1/m1stica1/tree/main/restore-drill#run-the-drill) · [Validation and fallback](https://github.com/m1stica1/m1stica1/blob/9509804f7deee8d9358df2d38fafb0547172bf14/restore-drill/drill.py#L47-L86) · [8 tests](https://github.com/m1stica1/m1stica1/blob/main/restore-drill/tests/test_drill.py) · [Runbook](https://github.com/m1stica1/m1stica1/tree/main/restore-drill#recovery-runbook)
 
 <details>
-<summary>Run both demos locally with Python 3.12</summary>
+<summary>Run SLO Replay and SQLite Restore locally with Python 3.12</summary>
 
 The demos use synthetic data and the Python standard library. SQLite 3.37+ is required for the restore drill.
 
@@ -32,7 +46,7 @@ python restore-drill/drill.py --scenario mismatch
 
 </details>
 
-## Infrastructure projects
+## More infrastructure projects
 
 | Project | What to look for |
 | --- | --- |
@@ -49,4 +63,4 @@ The labs are AI-assisted learning projects. Test results refer to local runs.
 - **Delivery and automation** · Git, GitLab CI/CD, Docker, Docker Compose, Kubernetes, Ansible, Python, Bash, REST APIs, n8n
 - **Operations** · Nginx, PostgreSQL, monitoring, alerting and incident troubleshooting
 
-Currently exploring Terraform, Kubernetes operations, observability and DevSecOps.
+In my labs I use **Terraform, Prometheus and Grafana** to explore service discovery and observability. I'm also studying Kubernetes operations and DevSecOps.
