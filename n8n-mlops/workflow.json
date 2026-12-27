@@ -1,0 +1,269 @@
+{
+  "id": "LoadReleaseLab01",
+  "name": "Load forecasting · model release gate",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b5473aca-8ab6-4f4c-ad52-020fd10eff00",
+      "name": "Run release drill",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b5473aca-8ab6-4f4c-ad52-020fd10eff01",
+      "name": "List candidates",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://registry:8080/queue",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "b5473aca-8ab6-4f4c-ad52-020fd10eff02",
+      "name": "One model at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        460,
+        160
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "b5473aca-8ab6-4f4c-ad52-020fd10eff03",
+      "name": "Train and score",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://registry:8080/stage/{{ $json.kind }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "b5473aca-8ab6-4f4c-ad52-020fd10eff04",
+      "name": "Passes all checks?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6a354ef3-4665-4298-a179-262331c67ab0",
+              "leftValue": "={{ $json.metrics.samples }}",
+              "rightValue": "={{ $json.limits.samples }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "6a354ef3-4665-4298-a179-262331c67ab1",
+              "leftValue": "={{ $json.metrics.mae }}",
+              "rightValue": "={{ $json.limits.mae }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "6a354ef3-4665-4298-a179-262331c67ab2",
+              "leftValue": "={{ $json.metrics.p95_abs_error }}",
+              "rightValue": "={{ $json.limits.p95_abs_error }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notesInFlow": true,
+      "notes": "192 samples, ≥10% lower MAE, p95 ≤ 8 req/s"
+    },
+    {
+      "id": "b5473aca-8ab6-4f4c-ad52-020fd10eff05",
+      "name": "Promote model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1230,
+        170
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://registry:8080/decide/{{ $json.id }}/promote",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "b5473aca-8ab6-4f4c-ad52-020fd10eff06",
+      "name": "Keep current model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1230,
+        390
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://registry:8080/decide/{{ $json.id }}/reject",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "b5473aca-8ab6-4f4c-ad52-020fd10eff07",
+      "name": "Verify active forecast",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        -50
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://registry:8080/verify",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Run release drill": {
+      "main": [
+        [
+          {
+            "node": "List candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List candidates": {
+      "main": [
+        [
+          {
+            "node": "One model at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One model at a time": {
+      "main": [
+        [
+          {
+            "node": "Verify active forecast",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Train and score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Train and score": {
+      "main": [
+        [
+          {
+            "node": "Passes all checks?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passes all checks?": {
+      "main": [
+        [
+          {
+            "node": "Promote model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keep current model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Promote model": {
+      "main": [
+        [
+          {
+            "node": "One model at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep current model": {
+      "main": [
+        [
+          {
+            "node": "One model at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

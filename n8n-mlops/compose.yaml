@@ -1,0 +1,42 @@
+services:
+  registry:
+    build: .
+    networks: [lab]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2).read()"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  workflow:
+    image: n8nio/n8n:2.50.20@sha256:3c9a1d50887db9e6b4ba90cc68528c92ec0bf13527be0ad9ef3220434e456899
+    depends_on:
+      registry:
+        condition: service_healthy
+    networks: [lab]
+    environment:
+      N8N_USER_FOLDER: /tmp/release
+      N8N_LOG_LEVEL: error
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_COMMUNITY_PACKAGES_ENABLED: "false"
+    tmpfs:
+      - /tmp:mode=1777,size=256m
+    volumes:
+      - ./workflow.json:/fixtures/workflow.json:ro
+      - ./verify.mjs:/fixtures/verify.mjs:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        n8n import:workflow --input=/fixtures/workflow.json
+        n8n execute --id LoadReleaseLab01 --rawOutput > /tmp/execution.json
+        node /fixtures/verify.mjs
+
+networks:
+  lab:
+    internal: true

@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "active": 1,
+  "model": "seasonal",
+  "forecast_at_minute_12960": 108.963,
+  "baseline_mae": 5.156751269133131,
+  "decisions": [
+    {
+      "id": 1,
+      "kind": "seasonal",
+      "action": "promote",
+      "before": 0,
+      "after": 1,
+      "metrics": {
+        "mae": 2.3593093454043177,
+        "p95_abs_error": 5.38507221433656,
+        "samples": 192
+      }
+    },
+    {
+      "id": 2,
+      "kind": "underfit",
+      "action": "reject",
+      "before": 1,
+      "after": 1,
+      "metrics": {
+        "mae": 21.85764447806771,
+        "p95_abs_error": 49.04334553647287,
+        "samples": 192
+      }
+    }
+  ],
+  "rollback": {
+    "active": 0,
+    "kind": "baseline"
+  }
+}
