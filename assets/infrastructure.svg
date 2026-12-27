@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="270" viewBox="0 0 1200 270" role="img" aria-labelledby="name description">
+  <title id="name">Nikita Chistyakov · DevOps and infrastructure</title>
+  <desc id="description">Systems administration and automation. Three linked servers on an isometric network.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".35">
+      <stop stop-color="#0b1626"/><stop offset=".62" stop-color="#0e2035"/><stop offset="1" stop-color="#123447"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" x2=".95" y1="0" y2=".75">
+      <stop stop-color="#3299a8"/><stop offset=".55" stop-color="#1c596c"/><stop offset="1" stop-color="#143247"/>
+    </linearGradient>
+    <linearGradient id="face" x2="1" y2="0">
+      <stop stop-color="#19485b"/><stop offset="1" stop-color="#0c253a"/>
+    </linearGradient>
+    <pattern id="grid" width="82" height="44" patternUnits="userSpaceOnUse">
+      <path d="M0 22 41 0 82 22 41 44Z" stroke="#81bbd6" stroke-opacity=".12" fill="none"/>
+      <circle cx="41" r="2" fill="#9ad7e3" opacity=".27"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="mesh">
+      <path d="M560 0H840V270H560Z" fill="url(#fade)"/>
+      <path d="M840 0H1200V270H840Z" fill="white"/>
+    </mask>
+    <clipPath id="frame"><rect width="1200" height="270" rx="22"/></clipPath>
+    <g id="server" stroke-linejoin="round" stroke-width="1.7">
+      <path d="M-78 0 0 42 78 0V22L0 64-78 22Z" fill="#091e30" stroke="#40939f"/>
+      <path d="M-78 0 0 42V64L-78 22Z" fill="url(#face)" stroke="#59a9b5"/>
+      <path d="M-78 0 0-42 78 0 0 42Z" fill="url(#lid)" stroke="#86e4dc"/>
+      <path d="M-67 0 0-36 67 0 0 36Z" fill="none" stroke="#7eeed7" opacity=".42"/>
+      <path d="m-65 18 27 14.5m7 3.8 4 2.2" fill="none" stroke="#68f5d2" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="m14 45 7-4m6-3 7-4m6-3 7-4m6-3 7-4" stroke="#3b687e" stroke-width="5"/>
+      <circle cx="-13" cy="46" r="2.7" fill="#ffd192"/>
+    </g>
+    <g id="terminal">
+      <path d="M-11 0 0-6 11 0V6L0 12-11 6Z" fill="#102b40" stroke="#7fb2c9" stroke-width="1.5"/>
+      <path d="M-11 0 0 6 11 0 0-6Z" fill="#a8d7e5"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="270" fill="url(#bg)"/>
+    <rect width="1200" height="270" fill="url(#grid)" mask="url(#mesh)"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M943 174 820 240 738 196 656 240M943 174 1107 86 1230 152M943 174 1025 218 1148 152 1230 196M943 174 779 86 861 42 779-2" stroke="#4d8197" stroke-width="2"/>
+      <path d="M943 152 820 218 738 174 656 218M943 152 1107 64 1230 130M943 152 1025 196 1148 130 1230 174M943 152 779 64 861 20" stroke="#62e2ce" stroke-width="2.8"/>
+      <path d="M820 218 697 284M1025 196 1189 284M1107 64 984-2M779 64 697 108" stroke="#ffa965" stroke-width="2.2" stroke-dasharray="4 7"/>
+    </g>
+    <use xlink:href="#terminal" x="656" y="218"/><use xlink:href="#terminal" x="861" y="20"/>
+    <use xlink:href="#terminal" x="697" y="108"/><use xlink:href="#terminal" x="1148" y="130"/>
+    <g fill="#ffd597" stroke="#182d42" stroke-width="3">
+      <circle cx="820" cy="218" r="6"/><circle cx="1025" cy="196" r="6"/>
+      <circle cx="1107" cy="64" r="6"/><circle cx="779" cy="64" r="6"/>
+    </g>
+    <g transform="translate(943 72)">
+      <path d="M-97 112 0 60 97 112 0 164Z" fill="#102d3e" stroke="#528b9f" stroke-width="2"/>
+      <path d="M-84 112 0 67 84 112 0 157Z" fill="#143c4b" stroke="#72e1ce" stroke-width="2"/>
+      <use xlink:href="#server" y="80"/>
+      <use xlink:href="#server" y="40"/>
+      <use xlink:href="#server"/>
+      <g fill="none" stroke="#adfce1" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-29 0 0-15 29 0 0 15Z"/>
+        <path d="m-12-2 8-4 9 4m-9 7 11-6 6 3"/>
+      </g>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif">
+      <path d="m52 60 9 8-9 8M69 76h12" fill="none" stroke="#72ead0" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      <text x="99" y="76" font-size="21" font-weight="700" fill="#8debd9" letter-spacing="3.2">DEVOPS / INFRASTRUCTURE</text>
+      <text x="47" y="155" font-size="69" font-weight="700" letter-spacing="-2.5" fill="#f3f8fc">Nikita Chistyakov</text>
+      <text x="52" y="208" font-size="29" fill="#bed2e0">Systems administration &amp; automation</text>
+    </g>
+  </g>
+</svg>
