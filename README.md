@@ -22,9 +22,9 @@ The service stays reachable while simulated **5xx errors climb from 1% to 10%** 
 
 ### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
 
-A Kubernetes Job trains two models on synthetic batch data and registers them in MLflow. When a release points to a missing version, the new FastAPI Pod fails readiness. **Both v2 replicas keep serving** while the rollout stalls. All 48 sampled predictions matched the expected run, version and value across four stages.
+A Kubernetes Job trains two models on synthetic batch data and registers them in MLflow. When a release points to a missing version, **both v2 replicas keep serving**. Prometheus detects the failed model load on the third Pod. A Grafana dashboard tracks model readiness, FastAPI latency, HTTP errors and predicted job duration across the rollout.
 
-[Rollout results](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/acceptance.md) · [MLflow registry](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/app/registry.py) · [FastAPI service](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/app/api.py) · [Kubernetes checks](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/drill.py)
+[Monitoring results](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/monitoring.md) · [Grafana dashboard](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/monitoring/batch.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/monitoring/rules.yml) · [MLflow registry](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/app/registry.py) · [Kubernetes checks](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/drill.py)
 
 ### [Model Releases · n8n & MLOps](https://github.com/m1stica1/m1stica1/tree/main/n8n-mlops)
 
