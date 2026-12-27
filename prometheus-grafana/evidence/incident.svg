@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="540" viewBox="0 0 1150 540" role="img" aria-labelledby="name description">
+  <title id="name">Checkout incident drill · Prometheus samples</title>
+  <desc id="description">A missing target alert fires and clears after Terraform restores checkout. Later, 5xx errors peak at 10% and p95 latency at one second. The error alert clears as the service recovers.</desc>
+  <rect width="1150" height="540" rx="20" fill="#0c1a2c"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#eef6ff">
+    <text x="36" y="56" font-size="32" font-weight="700">Checkout incident drill</text>
+    <g font-size="21">
+      <rect x="630" y="38" width="22" height="16" rx="3" fill="#ffc17b"/><text x="665" y="54">Pending</text>
+      <rect x="778" y="38" width="22" height="16" rx="3" fill="#ff837a"/><text x="813" y="54">Firing</text>
+      <rect x="909" y="38" width="22" height="16" rx="3" fill="#354660"/><text x="944" y="54">No samples</text>
+    </g>
+    <path d="M36 82H1114" stroke="#385064"/>
+    <g stroke="#293e54" fill="none">
+      <path d="M211 105V466"/><path d="M359.5 105V466"/><path d="M508 105V466"/><path d="M656.5 105V466"/><path d="M805 105V466"/><path d="M953.5 105V466"/><path d="M1102 105V466"/>
+      <path d="M211 115H1102M211 210H1102M211 245H1102M211 340H1102"/>
+    </g>
+    <path d="M481.59999999999997 105H600.4V350H481.59999999999997Z" fill="#354660"/>
+    <path d="M211 162.5H1102" stroke="#ffc17b" stroke-width="2" stroke-dasharray="7 7"/>
+    <g font-size="20" text-anchor="end" fill="#b9cddd">
+      <text x="193" y="122">10%</text><text x="193" y="170" fill="#ffc17b">5%</text><text x="193" y="216">0%</text>
+      <text x="193" y="252">1 s</text><text x="193" y="347">0 s</text>
+    </g>
+    <g stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M260.5 200.5L277 200.5L293.5 200.5L310 200.5L326.5 200.5L343 200.5L359.5 200.5L382.6 200.5L399.1 200.5L415.6 200.5L432.1 200.5L448.6 200.5L465.1 200.5M600.4 200.5L616.9 200.5L633.4 194.8L649.9 174.9L666.4 162.9L682.9 145.8L699.4 128.7L715.9 115L732.4 115L748.9 115L765.4 115L781.9 115L798.4 115L814.9 115L831.4 115L847.9 115L864.4 115L880.9 115L897.4 115L913.9 115L930.4 118.4L946.9 135.5L963.4 152.6L979.9 169.7L996.4 186.8L1012.9 200.5L1029.4 200.5L1045.9 200.5L1062.4 200.5L1078.9 200.5L1095.4 200.5" stroke="#67e6ce"/>
+      <path d="M260.5 330.5L277 330.5L293.5 330.5L310 330.5L326.5 330.5L343 330.5L359.5 330.5L382.6 330.5L399.1 330.5L415.6 330.5L432.1 330.5L448.6 330.5L465.1 330.5M600.4 330.5L616.9 330.5L633.4 309.3L649.9 293L666.4 275.2L682.9 258.4L699.4 249.5L715.9 245L732.4 245L748.9 245L765.4 245L781.9 245L798.4 245L814.9 245L831.4 245L847.9 245L864.4 245L880.9 245L897.4 245L913.9 245L930.4 246L946.9 252.5L963.4 263.7L979.9 287.2L996.4 297L1012.9 330.5L1029.4 330.5L1045.9 330.5L1062.4 330.5L1078.9 330.5L1095.4 330.5" stroke="#a2bcff"/>
+    </g>
+    <g font-size="23" font-weight="700">
+      <text x="36" y="170" fill="#67e6ce">5xx</text>
+      <text x="36" y="300" fill="#a2bcff">p95</text>
+    </g>
+    <g font-size="21">
+      <text x="36" y="403">Unavailable</text>
+      <text x="36" y="451">High error rate</text>
+      <rect x="211" y="385" width="891" height="22" rx="3" fill="#18374a"/>
+      <rect x="211" y="433" width="891" height="22" rx="3" fill="#18374a"/>
+      <rect x="432.1" y="385" width="66" height="22" fill="#ffc17b"/>
+      <rect x="498.1" y="385" width="85.8" height="22" fill="#ff837a"/>
+      <rect x="682.9" y="433" width="66" height="22" fill="#ffc17b"/>
+      <rect x="748.9" y="433" width="231" height="22" fill="#ff837a"/>
+    </g>
+    <g font-size="20" text-anchor="middle" fill="#bfd3df">
+      <text x="211" y="499">0s</text><text x="359.5" y="499">45s</text><text x="508" y="499">90s</text><text x="656.5" y="499">135s</text><text x="805" y="499">180s</text><text x="953.5" y="499">225s</text><text x="1102" y="499">270s</text>
+    </g>
+    <text x="36" y="499" font-size="20" fill="#bfd3df">Elapsed</text>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+groups:
+  - name: checkout
+    interval: 5s
+    rules:
+      - record: checkout:requests:rate30s
+        expr: |
+          sum by (service, environment) (
+            rate(checkout_requests_total{job="checkout"}[30s])
+          )
+      - record: checkout:errors:ratio30s
+        expr: |
+          sum by (service, environment) (
+            rate(checkout_requests_total{job="checkout", status=~"5.."}[30s])
+          ) / (checkout:requests:rate30s > 0)
+      - record: checkout:duration_seconds:p95_30s
+        expr: |
+          histogram_quantile(0.95,
+            sum by (service, environment, le) (
+              rate(checkout_request_duration_seconds_bucket{job="checkout"}[30s])
+            )
+          )
+      - alert: CheckoutHighErrorRate
+        expr: |
+          (checkout:errors:ratio30s > 0.05)
+          and (checkout:requests:rate30s >= 10)
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Over 5% of checkout requests return 5xx"
+      - alert: CheckoutUnavailable
+        expr: absent(up{job="checkout", service="checkout", environment="lab"} == 1)
+        for: 20s
+        labels:
+          severity: critical
+          service: checkout
+          environment: lab
+        annotations:
+          summary: "No healthy checkout target in the lab"

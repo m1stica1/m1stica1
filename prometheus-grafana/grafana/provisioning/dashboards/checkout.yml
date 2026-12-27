@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: checkout
+    type: file
+    folder: Reliability
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 15
+    options:
+      path: $DASHBOARD_DIR

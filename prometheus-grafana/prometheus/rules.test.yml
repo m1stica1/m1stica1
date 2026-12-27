@@ -1,0 +1,107 @@
+rule_files: [rules.yml]
+evaluation_interval: 5s
+
+tests:
+  - name: A 10% burst lasts beyond the hold time, then ages out of the window
+    interval: 5s
+    input_series:
+      - series: 'checkout_requests_total{job="checkout", service="checkout", environment="lab", status="200"}'
+        values: '0+450x6 3200+500x4'
+      - series: 'checkout_requests_total{job="checkout", service="checkout", environment="lab", status="500"}'
+        values: '0+50x6 300+0x4'
+    promql_expr_test:
+      - expr: ALERTS{alertname="CheckoutHighErrorRate",alertstate="pending"}
+        eval_time: 20s
+        exp_samples:
+          - labels: 'ALERTS{alertname="CheckoutHighErrorRate",alertstate="pending",service="checkout",environment="lab",severity="warning"}'
+            value: 1
+    alert_rule_test:
+      - alertname: CheckoutHighErrorRate
+        eval_time: 20s
+        exp_alerts: []
+      - alertname: CheckoutHighErrorRate
+        eval_time: 25s
+        exp_alerts:
+          - exp_labels: {service: checkout, environment: lab, severity: warning}
+            exp_annotations: {summary: "Over 5% of checkout requests return 5xx"}
+      - alertname: CheckoutHighErrorRate
+        eval_time: 45s
+        exp_alerts: []
+
+  - name: Exactly 5% at 20 req/s and 20% at 5 req/s both stay quiet
+    interval: 5s
+    input_series:
+      - series: 'checkout_requests_total{job="checkout", service="checkout", environment="lab", status="200"}'
+        values: '0+95x12'
+      - series: 'checkout_requests_total{job="checkout", service="checkout", environment="lab", status="500"}'
+        values: '0+5x12'
+      - series: 'checkout_requests_total{job="checkout", service="checkout", environment="canary", status="200"}'
+        values: '0+20x12'
+      - series: 'checkout_requests_total{job="checkout", service="checkout", environment="canary", status="502"}'
+        values: '0+5x12'
+    promql_expr_test:
+      - expr: checkout:errors:ratio30s
+        eval_time: 1m
+        exp_samples:
+          - labels: 'checkout:errors:ratio30s{service="checkout",environment="lab"}'
+            value: 0.05
+          - labels: 'checkout:errors:ratio30s{service="checkout",environment="canary"}'
+            value: 0.2
+    alert_rule_test:
+      - alertname: CheckoutHighErrorRate
+        eval_time: 1m
+        exp_alerts: []
+
+  - name: Failed scrapes and disappeared targets both alert until recovery
+    interval: 5s
+    input_series:
+      - series: 'up{job="checkout", service="checkout", environment="lab", instance="demo:8000"}'
+        values: '1 0+0x4 1 stale _ _ _ _ 1'
+    alert_rule_test:
+      - alertname: CheckoutUnavailable
+        eval_time: 20s
+        exp_alerts: []
+      - alertname: CheckoutUnavailable
+        eval_time: 25s
+        exp_alerts: &unavailable
+          - exp_labels: {service: checkout, environment: lab, severity: critical}
+            exp_annotations: {summary: "No healthy checkout target in the lab"}
+      - alertname: CheckoutUnavailable
+        eval_time: 30s
+        exp_alerts: []
+      - alertname: CheckoutUnavailable
+        eval_time: 55s
+        exp_alerts: *unavailable
+      - alertname: CheckoutUnavailable
+        eval_time: 60s
+        exp_alerts: []
+
+  - name: The 95th percentile falls halfway between the 100 and 250 ms buckets
+    interval: 5s
+    input_series:
+      - series: 'checkout_request_duration_seconds_bucket{job="checkout", service="checkout", environment="lab", le="0.1"}'
+        values: '0+90x6'
+      - series: 'checkout_request_duration_seconds_bucket{job="checkout", service="checkout", environment="lab", le="0.25"}'
+        values: '0+100x6'
+      - series: 'checkout_request_duration_seconds_bucket{job="checkout", service="checkout", environment="lab", le="+Inf"}'
+        values: '0+100x6'
+    promql_expr_test:
+      - expr: round(checkout:duration_seconds:p95_30s * 1000)
+        eval_time: 30s
+        exp_samples:
+          - labels: '{service="checkout",environment="lab"}'
+            value: 175
+
+  - name: A counter reset on one replica preserves the combined 20 + 30 req/s
+    interval: 5s
+    input_series:
+      - series: 'checkout_requests_total{job="checkout", service="checkout", environment="lab", status="200", instance="a"}'
+        values: '0+100x3 100+100x2'
+      - series: 'checkout_requests_total{job="checkout", service="checkout", environment="lab", status="200", instance="b"}'
+        values: '0+150x6'
+    promql_expr_test:
+      - expr: checkout:requests:rate30s
+        eval_time: 30s
+        exp_samples:
+          - labels: 'checkout:requests:rate30s{service="checkout",environment="lab"}'
+            value: 50

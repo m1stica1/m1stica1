@@ -1,0 +1,6 @@
+[
+  {
+    "labels": {"environment": "lab", "service": "checkout"},
+    "targets": ["demo:8000"]
+  }
+]

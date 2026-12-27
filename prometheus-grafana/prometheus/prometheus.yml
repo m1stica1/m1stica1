@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 3s
+  evaluation_interval: 5s
+
+rule_files:
+  - rules.yml
+
+scrape_configs:
+  - job_name: checkout
+    file_sd_configs:
+      - files: ["discovery/targets.json"]
+        refresh_interval: 5s
