@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: batch-inference
+    type: file
+    folder: MLOps
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 15
+    options:
+      path: /etc/batch

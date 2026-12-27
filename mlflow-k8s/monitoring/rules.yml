@@ -1,0 +1,22 @@
+groups:
+  - name: batch-api
+    interval: 2s
+    rules:
+      - alert: BatchModelLoadFailed
+        expr: batch_model_ready{job="batch-api"} == 0
+        for: 6s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Model {{ $labels.version }} failed to load on {{ $labels.pod }}'
+
+      - alert: BatchReplicaShortage
+        # Count each pod once, even during a version change. No samples means zero.
+        expr: |
+          (sum(max by (pod) (batch_model_ready{job="batch-api"})) or vector(0)) < 2
+        for: 10s
+        labels:
+          job: batch-api
+          severity: critical
+        annotations:
+          summary: Fewer than two batch API pods report a ready model

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="634" viewBox="0 0 1140 634" role="img" aria-labelledby="title description">
+  <title id="title">Monitoring a failed model rollout</title>
+  <desc id="description">A two-minute sample from Prometheus. Model 9999 failed and triggered an alert six seconds later. Two version 2 workers continued to serve traffic. The lower plots show request rate and the mean duration predicted by version 2.</desc>
+  <rect width="1140" height="634" rx="20" fill="#0c1a2c"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#eef6ff">
+    <text x="44" y="46" font-size="16" font-weight="700" letter-spacing="2.3" fill="#69ecd1">PROMETHEUS   /   BATCH INFERENCE</text>
+    <text x="1096" y="46" font-size="16" text-anchor="end" fill="#a5bdd6">27 DEC 2026   ·   14:02:38 – 14:04:38 UTC</text>
+    <text x="44" y="98" font-size="36" font-weight="700">Two replicas stayed ready while v9999 failed</text>
+    <text x="44" y="134" font-size="19" fill="#b9cde0">Each sample covers two seconds. The warning cleared after the rollback.</text>
+    <path d="M228 165v175" stroke="#324960" stroke-dasharray="3 4"/>
+    <text x="228" y="363" font-size="16" text-anchor="middle" fill="#a5bdd6">0 s</text>
+    <path d="M444 165v175" stroke="#324960" stroke-dasharray="3 4"/>
+    <text x="444" y="363" font-size="16" text-anchor="middle" fill="#a5bdd6">30 s</text>
+    <path d="M660 165v175" stroke="#324960" stroke-dasharray="3 4"/>
+    <text x="660" y="363" font-size="16" text-anchor="middle" fill="#a5bdd6">60 s</text>
+    <path d="M876 165v175" stroke="#324960" stroke-dasharray="3 4"/>
+    <text x="876" y="363" font-size="16" text-anchor="middle" fill="#a5bdd6">90 s</text>
+    <path d="M1092 165v175" stroke="#324960" stroke-dasharray="3 4"/>
+    <text x="1092" y="363" font-size="16" text-anchor="middle" fill="#a5bdd6">120 s</text>
+    <text x="44" y="193" font-size="19" font-weight="600">v1 · baseline</text>
+    <rect x="228" y="170" width="864" height="32" fill="#192d43" rx="5"/>
+    <rect x="228" y="170" width="129.6" height="32" fill="#7eb8fa" rx="5"/>
+    <text x="292.8" y="192" text-anchor="middle" font-size="17" font-weight="700" fill="#0c1a2c">Ready</text>
+    <text x="44" y="236" font-size="19" font-weight="600">v2 · candidate</text>
+    <rect x="228" y="213" width="864" height="32" fill="#192d43" rx="5"/>
+    <rect x="285.6" y="213" width="806.4" height="32" fill="#69ecd1" rx="5"/>
+    <text x="688.8" y="235" text-anchor="middle" font-size="17" font-weight="700" fill="#0c1a2c">Ready</text>
+    <text x="44" y="279" font-size="19" font-weight="600">v9999 · missing</text>
+    <rect x="228" y="256" width="864" height="32" fill="#192d43" rx="5"/>
+    <rect x="458.4" y="256" width="316.8" height="32" fill="#ff8891" rx="5"/>
+    <text x="616.8" y="278" text-anchor="middle" font-size="17" font-weight="700" fill="#0c1a2c">Load failed</text>
+    <text x="44" y="322" font-size="19" font-weight="600">Load alert</text>
+    <rect x="228" y="299" width="864" height="32" fill="#192d43" rx="5"/>
+    <rect x="501.6" y="299" width="273.6" height="32" fill="#ffc17b" rx="5"/>
+    <text x="638.4" y="321" text-anchor="middle" font-size="17" font-weight="700" fill="#0c1a2c">Firing</text>
+    <text x="44" y="412" font-size="20" font-weight="600">FastAPI traffic</text>
+    <text x="547" y="412" text-anchor="end" font-size="17" fill="#b9cde0">requests / s</text>
+    <path d="M82 562h465" stroke="#30455b"/>
+    <text x="71" y="567" font-size="15" text-anchor="end" fill="#a5bdd6">0</text>
+    <path d="M82 502h465" stroke="#30455b"/>
+    <text x="71" y="507" font-size="15" text-anchor="end" fill="#a5bdd6">2.5</text>
+    <path d="M82 442h465" stroke="#30455b"/>
+    <text x="71" y="447" font-size="15" text-anchor="end" fill="#a5bdd6">5</text>
+    <path d="M82.0 562 L82.0,560.5 89.8,543.0 97.5,527.9 105.3,526.0 113.0,520.3 120.8,514.2 128.5,511.7 136.3,507.0 144.0,502.3 151.8,500.2 159.5,491.6 167.3,498.4 175.0,498.7 182.8,500.3 190.5,498.1 198.3,488.0 206.0,484.1 213.8,482.3 221.5,475.8 229.3,484.7 237.0,480.7 244.8,472.7 252.5,468.7 260.3,467.3 268.0,468.7 275.8,467.3 283.5,467.3 291.3,466.0 299.0,464.7 306.8,468.7 314.5,471.3 322.3,474.0 330.0,478.0 337.8,480.7 345.5,482.0 353.3,483.3 361.0,486.0 368.8,474.1 376.5,471.4 384.3,456.8 392.0,452.8 399.8,452.8 407.5,451.4 415.3,454.0 423.0,459.3 430.8,464.3 438.5,486.0 446.3,494.0 454.0,515.3 461.8,522.0 469.5,527.3 477.3,534.0 485.0,538.0 492.8,538.0 500.5,539.3 508.3,539.3 516.0,538.0 523.8,538.0 531.5,539.3 539.3,535.3 547.0,534.0 L547 562 Z" fill="#7eb8fa" opacity="0.10"/>
+    <polyline points="82.0,560.5 89.8,543.0 97.5,527.9 105.3,526.0 113.0,520.3 120.8,514.2 128.5,511.7 136.3,507.0 144.0,502.3 151.8,500.2 159.5,491.6 167.3,498.4 175.0,498.7 182.8,500.3 190.5,498.1 198.3,488.0 206.0,484.1 213.8,482.3 221.5,475.8 229.3,484.7 237.0,480.7 244.8,472.7 252.5,468.7 260.3,467.3 268.0,468.7 275.8,467.3 283.5,467.3 291.3,466.0 299.0,464.7 306.8,468.7 314.5,471.3 322.3,474.0 330.0,478.0 337.8,480.7 345.5,482.0 353.3,483.3 361.0,486.0 368.8,474.1 376.5,471.4 384.3,456.8 392.0,452.8 399.8,452.8 407.5,451.4 415.3,454.0 423.0,459.3 430.8,464.3 438.5,486.0 446.3,494.0 454.0,515.3 461.8,522.0 469.5,527.3 477.3,534.0 485.0,538.0 492.8,538.0 500.5,539.3 508.3,539.3 516.0,538.0 523.8,538.0 531.5,539.3 539.3,535.3 547.0,534.0" fill="none" stroke="#7eb8fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="82" y="587" font-size="15" text-anchor="middle" fill="#a5bdd6">0 s</text>
+    <text x="314.5" y="587" font-size="15" text-anchor="middle" fill="#a5bdd6">60 s</text>
+    <text x="547" y="587" font-size="15" text-anchor="middle" fill="#a5bdd6">120 s</text>
+    <text x="584" y="412" font-size="20" font-weight="600">Mean v2 prediction</text>
+    <text x="1087" y="412" text-anchor="end" font-size="17" fill="#b9cde0">seconds</text>
+    <path d="M622 562h465" stroke="#30455b"/>
+    <text x="611" y="567" font-size="15" text-anchor="end" fill="#a5bdd6">0</text>
+    <path d="M622 502h465" stroke="#30455b"/>
+    <text x="611" y="507" font-size="15" text-anchor="end" fill="#a5bdd6">90</text>
+    <path d="M622 442h465" stroke="#30455b"/>
+    <text x="611" y="447" font-size="15" text-anchor="end" fill="#a5bdd6">180</text>
+    <path d="M660.8 562 L660.8,535.5 668.5,536.0 676.3,536.0 684.0,533.6 691.8,535.1 699.5,517.9 707.3,521.0 715.0,523.3 722.8,524.4 730.5,519.6 738.3,514.4 746.0,511.6 753.8,509.7 761.5,506.8 769.3,504.5 777.0,500.8 784.8,498.4 792.5,495.9 800.3,495.8 808.0,495.8 815.8,495.9 823.5,496.1 831.3,495.9 839.0,494.9 846.8,492.6 854.5,486.3 862.3,481.1 870.0,476.5 877.8,471.2 885.5,463.6 893.3,456.4 901.0,448.4 908.8,453.4 916.5,451.1 924.3,459.4 932.0,459.4 939.8,460.5 947.5,459.3 955.3,460.2 963.0,463.2 970.8,467.7 978.5,462.5 986.3,467.1 994.0,463.4 1001.8,474.7 1009.5,478.2 1017.3,496.6 1025.0,515.1 1032.8,518.9 1040.5,517.6 1048.3,519.3 1056.0,519.4 1063.8,519.2 1071.5,519.2 1079.3,524.1 1087.0,526.2 L1087 562 Z" fill="#69ecd1" opacity="0.10"/>
+    <polyline points="660.8,535.5 668.5,536.0 676.3,536.0 684.0,533.6 691.8,535.1 699.5,517.9 707.3,521.0 715.0,523.3 722.8,524.4 730.5,519.6 738.3,514.4 746.0,511.6 753.8,509.7 761.5,506.8 769.3,504.5 777.0,500.8 784.8,498.4 792.5,495.9 800.3,495.8 808.0,495.8 815.8,495.9 823.5,496.1 831.3,495.9 839.0,494.9 846.8,492.6 854.5,486.3 862.3,481.1 870.0,476.5 877.8,471.2 885.5,463.6 893.3,456.4 901.0,448.4 908.8,453.4 916.5,451.1 924.3,459.4 932.0,459.4 939.8,460.5 947.5,459.3 955.3,460.2 963.0,463.2 970.8,467.7 978.5,462.5 986.3,467.1 994.0,463.4 1001.8,474.7 1009.5,478.2 1017.3,496.6 1025.0,515.1 1032.8,518.9 1040.5,517.6 1048.3,519.3 1056.0,519.4 1063.8,519.2 1071.5,519.2 1079.3,524.1 1087.0,526.2" fill="none" stroke="#69ecd1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="622" y="587" font-size="15" text-anchor="middle" fill="#a5bdd6">0 s</text>
+    <text x="854.5" y="587" font-size="15" text-anchor="middle" fill="#a5bdd6">60 s</text>
+    <text x="1087" y="587" font-size="15" text-anchor="middle" fill="#a5bdd6">120 s</text>
+    <text x="44" y="617" fill="#b9cde0" font-size="16">20-second rolling windows   ·   Traffic includes diagnostic requests   ·   Predictions use successful responses only</text>
+  </g>
+</svg>

@@ -1,4 +1,6 @@
-# Local acceptance run · 27 December 2026
+# Initial rollout test · 27 December 2026
+
+This run predates the monitoring integration. See the [monitored rollout](monitoring.md) for the expanded test suite and Prometheus alert checks.
 
 **Passed** · 22 tests in an isolated container · 48 out of 48 sampled predictions matched · explicit rollback to v2 verified.
 

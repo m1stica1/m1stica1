@@ -83,7 +83,7 @@ spec:
     - name: probe
       image: batch-time:local
       imagePullPolicy: Never
-      command: ["python", "-c", "import time; time.sleep(3600)"]
+      command: ["python", "-m", "app.traffic"]
       securityContext:
         allowPrivilegeEscalation: false
         readOnlyRootFilesystem: true

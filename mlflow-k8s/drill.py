@@ -15,6 +15,12 @@ NODE = ("kindest/node:v1.37.0@sha256:"
         "a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5")
 TRACKING = "ghcr.io/mlflow/mlflow:v3.19.0"
 DIGEST = "sha256:a4d5f76fe30e96644497b5d9ec8956364b73f4a5e6164806df1536926437a056"
+MONITORS = {
+    "prometheus": ("prom/prometheus:v3.17.0@sha256:"
+                   "a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"),
+    "grafana": ("grafana/grafana:13.4.1@sha256:"
+                "5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7"),
+}
 
 
 def run(*args, capture=False, text=None, check=True, env=None):
@@ -76,6 +82,7 @@ class Lab:
         self.env = dict(os.environ, KUBECONFIG=str(self.config), KIND_EXPERIMENTAL_PROVIDER="docker")
         self.image = "batch-time:" + name
         self.tracking = "batch-tracking:" + name
+        self.monitors = {key: f"batch-{key}:{name}" for key in MONITORS}
 
     def k(self, *args, **kwargs):
         return run("kubectl", "--kubeconfig", str(self.config), "--context", "kind-" + self.name,
@@ -87,6 +94,8 @@ class Lab:
     def create(self, filename):
         source = (ROOT / "k8s" / filename).read_text(encoding="utf-8")
         rendered = source.replace("batch-time:local", self.image).replace(TRACKING, self.tracking)
+        for key, tag in self.monitors.items():
+            rendered = rendered.replace(f"batch-{key}:local", tag)
         self.k("create", "-f", "-", text=rendered)
 
     def load(self, image):
@@ -112,6 +121,27 @@ class Lab:
         self.k("logs", "job/train", check=False)
         raise RuntimeError("Training failed or timed out")
 
+    def monitoring(self):
+        configs = {
+            "prometheus": ["prometheus.yml", "rules.yml", "rules.test.yml"],
+            "grafana": ["provider.yaml", "datasource.yaml", "batch.json"],
+        }
+        for name, files in configs.items():
+            self.k("create", "configmap", name,
+                   *[f"--from-file=monitoring/{file}" for file in files])
+            self.create(name + ".yaml")
+        for name in configs:
+            self.k("rollout", "status", "deployment/" + name, "--timeout=150s")
+        self.k("exec", "deployment/prometheus", "--", "promtool", "check", "config",
+               "/etc/prometheus/prometheus.yml")
+        self.k("exec", "deployment/prometheus", "--", "promtool", "test", "rules",
+               "/etc/prometheus/rules.test.yml")
+
+    def observe(self, stage):
+        dashboard = (ROOT / "monitoring/batch.json").read_text(encoding="utf-8")
+        self.k("exec", "-i", "pod/probe", "--", "python", "-m", "app.observe", stage,
+               text=dashboard)
+
     def serve(self, runs):
         def probe(kind, bad_ip=None):
             model = runs[kind]
@@ -126,9 +156,11 @@ class Lab:
         self.k("wait", "--for=condition=Ready", "pod/probe", "--timeout=90s")
         rollout()
         probe("baseline")
+        self.observe("baseline")
         self.k("set", "env", "deployment/batch-api", "MODEL_VERSION=2")
         rollout()
         probe("candidate")
+        self.observe("candidate")
         self.k("set", "env", "deployment/batch-api", "MODEL_VERSION=9999")
         status = self.k("rollout", "status", "deployment/batch-api", "--timeout=100s", check=False)
         if status == 0:
@@ -139,12 +171,14 @@ class Lab:
         )
         print("Verified stalled update and exactly two ready v2 endpoints", flush=True)
         probe("candidate", failed_ip)
+        self.observe("stalled")
         self.k("rollout", "undo", "deployment/batch-api")
         rollout()
         env = self.get("deployment/batch-api")["spec"]["template"]["spec"]["containers"][0]["env"]
         if not any(v["name"] == "MODEL_VERSION" and v["value"] == "2" for v in env):
             raise RuntimeError("Undo did not restore the v2 pin")
         probe("candidate")
+        self.observe("restored")
         print("PASS: versions 1 -> 2 -> refused 9999 -> restored 2", flush=True)
 
 
@@ -170,19 +204,29 @@ def main():
         run("docker", "pull", "--platform", "linux/amd64", pinned)
         run("docker", "tag", pinned, lab.tracking)
         tags.append(lab.tracking)
+        for key, source in MONITORS.items():
+            run("docker", "pull", "--platform", "linux/amd64", source)
+            run("docker", "tag", source, lab.monitors[key])
+            tags.append(lab.monitors[key])
         run("kind", "create", "cluster", "--name", name, "--image", NODE,
             "--kubeconfig", str(lab.config), "--wait", "120s", env=lab.env)
         created = True
         lab.load(lab.tracking)
         lab.k("create", "namespace", "batch-lab")
         lab.create("tracking.yaml")
+        for tag in lab.monitors.values():
+            lab.load(tag)
         lab.load(lab.image)
         lab.k("rollout", "status", "deployment/mlflow", "--timeout=150s")
         runs = lab.train()
+        lab.monitoring()
         lab.serve(runs)
     finally:
         if created and args.keep:
             print(f"Retained {name}. Inspect with kubectl --kubeconfig \"{lab.config}\" -n batch-lab get pods")
+            for service, ports in (("grafana", "3001:3000"), ("prometheus", "9091:9090")):
+                print(f'kubectl --kubeconfig "{lab.config}" -n batch-lab port-forward '
+                      f'--address 127.0.0.1 svc/{service} {ports}')
             print(f"Cleanup: kind delete cluster --name {name} --kubeconfig \"{lab.config}\"")
         else:
             if created:
