@@ -18,6 +18,14 @@ The service stays reachable while simulated **5xx errors climb from 1% to 10%** 
 
 [Docker acceptance run](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/evidence/docker.md) · [Dashboard](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/grafana/dashboards/checkout.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/prometheus/rules.yml) · [Check alert recovery](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/tests/observe.py)
 
+## MLOps
+
+### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
+
+A Kubernetes Job trains two models on synthetic batch data and registers them in MLflow. When a release points to a missing version, the new FastAPI Pod fails readiness. **Both v2 replicas keep serving** while the rollout stalls. All 48 sampled predictions matched the expected run, version and value across four stages.
+
+[Rollout results](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/acceptance.md) · [MLflow registry](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/app/registry.py) · [FastAPI service](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/app/api.py) · [Kubernetes checks](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/drill.py)
+
 ### [Model Releases · n8n & MLOps](https://github.com/m1stica1/m1stica1/tree/main/n8n-mlops)
 
 An n8n workflow compares service load forecasts on 192 held-out synthetic observations. It promotes a regression that reduces mean absolute error by **54.25%**, rejects a weaker model and verifies the active forecast. The final check rolls back to the baseline.
@@ -69,4 +77,4 @@ The labs are AI-assisted learning projects. Test results refer to local runs.
 - **Delivery and automation** · Git, GitLab CI/CD, Docker, Docker Compose, Kubernetes, Ansible, Python, Bash, REST APIs, n8n
 - **Operations** · Nginx, PostgreSQL, monitoring, alerting and incident troubleshooting
 
-In my labs I use **Terraform, Prometheus and Grafana** to explore service discovery and observability. I'm also studying Kubernetes operations and DevSecOps.
+In my labs I use **Terraform, Prometheus and Grafana** for service discovery and observability. I also work with **MLflow and FastAPI** to test model releases on Kubernetes and study DevSecOps.
