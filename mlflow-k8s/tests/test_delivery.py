@@ -3,12 +3,31 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
+import yaml
+
 import drill
 from app import delivery
 from app.check_delivery import check_messages
 
 
 class DeliveryTests(unittest.TestCase):
+    def test_old_pod_resolution_cannot_update_new_pod_group(self):
+        config = yaml.safe_load(delivery.secret()["stringData"]["alertmanager.yml"])
+        keys = config["route"]["group_by"]
+
+        def group(labels):
+            return tuple((key, labels[key]) for key in keys if key in labels)
+
+        common = {"alertname": "BatchModelLoadFailed", "job": "batch-api", "version": "9999"}
+        old = {**common, "pod": "old"}
+        new = {**common, "pod": "new"}
+        self.assertNotEqual(group(old), group(new))
+        self.assertEqual(group(new), group({**new, "instance": "10.0.0.2:8000"}))
+        for label, value in (("alertname", "OtherAlert"), ("job", "another-api"), ("version", "3")):
+            with self.subTest(label=label):
+                self.assertNotEqual(group(new), group({**new, label: value}))
+        self.assertTrue(config["receivers"][0]["telegram_configs"][0]["send_resolved"])
+
     def test_selects_unique_private_start(self):
         def start(uid):
             return {"message": {"text": "/start", "chat": {"type": "private", "id": uid},

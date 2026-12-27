@@ -22,9 +22,9 @@ The service stays reachable while simulated **5xx errors climb from 1% to 10%** 
 
 ### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
 
-A Kubernetes Job trains two models on synthetic batch data and registers them in MLflow. When a third Pod fails to load a model, **both v2 replicas keep serving**. A separate probe detects a broken FastAPI route even when both models are ready. Prometheus and Grafana track the rollout, and Alertmanager sends incident and recovery messages to Telegram.
+A Kubernetes Job trains two models on synthetic batch data and registers them in MLflow. Prometheus and Grafana track model readiness and FastAPI health. Adding the Pod name to Alertmanager’s grouping key cut Telegram notifications **from three to two** in a two-minute failure drill. Both v2 replicas kept serving throughout.
 
-[Telegram delivery test](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/notifications.md) · [Monitoring results](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/monitoring.md) · [Grafana dashboard](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/monitoring/batch.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/monitoring/rules.yml) · [MLflow registry](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/app/registry.py)
+[Telegram retest](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/notifications.md#regression-test-for-a-replayed-resolution) · [Monitoring results](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/monitoring.md) · [Grafana dashboard](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/monitoring/batch.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/monitoring/rules.yml) · [MLflow registry](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/app/registry.py)
 
 ### [Model Releases · n8n & MLOps](https://github.com/m1stica1/m1stica1/tree/main/n8n-mlops)
 

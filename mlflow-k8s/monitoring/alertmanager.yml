@@ -1,6 +1,8 @@
 route:
   receiver: telegram
-  group_by: [alertname, job, version]
+  # A previous Pod's replayed resolution must not update a new Pod's firing group.
+  # The other three rules emit no pod label, so their group keys stay the same.
+  group_by: [alertname, job, version, pod]
   group_wait: 2s
   group_interval: 6s
   repeat_interval: 30m

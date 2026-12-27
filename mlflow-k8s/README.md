@@ -48,7 +48,7 @@ The [four rules](monitoring/rules.yml) run inside Prometheus. [Rule fixtures](mo
 
 ## Send alerts to Telegram
 
-Prometheus forwards firing and resolved alerts to [Alertmanager](k8s/alertmanager.yaml). The [Telegram receiver](monitoring/alertmanager.yml) groups by alert name, job and model version. It waits two seconds for a new group and six seconds between updates. Unresolved groups repeat every 30 minutes.
+Prometheus forwards firing and resolved alerts to [Alertmanager](k8s/alertmanager.yaml). The [Telegram receiver](monitoring/alertmanager.yml) groups by alert name, job, model version and Pod. A replayed resolution for an old Pod stays separate from a new failure of the same version. Each failing Pod can notify independently. Service-level alerts have no Pod label. The receiver waits two seconds for a new group and six seconds between updates. Unresolved groups repeat every 30 minutes.
 
 The default drill uses the native Telegram integration with a [local Bot API stub](app/telegram_stub.py) and dummy values. It requires no account. A [delivery check](app/check_delivery.py) verifies the four messages in order, rejects duplicates, checks the active alerts and confirms the prediction probe recovers. The second fault temporarily makes the lab Service select no Pods. The runner restores its original selector in a `finally` block.
 
@@ -57,7 +57,18 @@ The default drill uses the native Telegram integration with a [local Bot API stu
 | Pin missing model v9999 | Healthy | 2 | BatchModelLoadFailed → resolved after rollback |
 | Remove the Service route | Failed | 2 | BatchAPIDown → resolved after restoring the route |
 
-[See the two local runs and delivery counters](evidence/notifications.md).
+### Telegram retest · two minutes with a missing model
+
+The first run produced three Telegram notifications for one continuous model failure. A local replay reproduced the extra `FIRING` when a previous Pod's recovery arrived during a new failure of the same version.
+
+| Alertmanager grouping | Local replay | Live Telegram sends |
+| --- | --- | ---: |
+| `alertname, job, version` | FIRING → FIRING → RESOLVED | 3 |
+| `alertname, job, version, pod` | FIRING → RESOLVED | **2** |
+
+During the live retest, Alertmanager recorded **zero delivery errors**. Both v2 replicas stayed ready, the FastAPI probe kept succeeding and all **12 post-rollback predictions** matched. No alerts remained active.
+
+[Replay and live counters](evidence/notifications.md#regression-test-for-a-replayed-resolution) · [Grouping test](tests/test_delivery.py) · [Receiver configuration](monitoring/alertmanager.yml)
 
 ### Optional live delivery
 
@@ -80,7 +91,7 @@ cd m1stica1/mlflow-k8s
 python drill.py
 ```
 
-[The runner](drill.py) runs 35 tests in a container with external networking disabled, creates a fresh single-node kind cluster with its own kubeconfig, loads the images and starts the drill in namespace `batch-lab`. It uses per-run image tags and fills in the image names in the manifests. All Services are internal. The runner validates Alertmanager with `amtool`, tests the rules with `promtool` and [checks every panel](app/observe.py) through Grafana's Prometheus proxy at each rollout stage.
+[The runner](drill.py) runs 36 tests in a container with external networking disabled, creates a fresh single-node kind cluster with its own kubeconfig, loads the images and starts the drill in namespace `batch-lab`. It uses per-run image tags and fills in the image names in the manifests. All Services are internal. The runner validates Alertmanager with `amtool`, tests the rules with `promtool` and [checks every panel](app/observe.py) through Grafana's Prometheus proxy at each rollout stage.
 
 **Expected failure during the third stage** — `deployment "batch-api" exceeded its progress deadline`. Allow about 45 seconds for this step. The script checks the Deployment condition, Pod state, ready endpoints and HTTP responses. A timeout alone cannot pass the test. Look for an exit code of zero and the final line below.
 

@@ -38,9 +38,9 @@ FastAPI Pods ── /metrics ───────────┐
 Service ── POST /predict ── probe ──┘
 ```
 
-### Clean cluster run
+### Initial clean cluster run
 
-The full drill passed 35 Python tests, 21 rule expectations and 48 sampled predictions. The runner waited for the baseline API to become ready before starting the monitoring stack. No notification was sent at startup.
+Before the grouping fix, the full drill passed 35 Python tests, 21 rule expectations and 48 sampled predictions. The runner waited for the baseline API to become ready before starting the monitoring stack. No notification was sent at startup.
 
 ```text
 Ran 35 tests in 0.919s
@@ -60,3 +60,30 @@ PASS: versions 1 -> 2 -> refused 9999 -> restored 2
 Batch lab · batch-api · v9999
 Model load failed. Check the MLflow registry pin and worker logs.
 ```
+
+## Regression test for a replayed resolution
+
+Two failed releases of the same model version used different Pods. In the first two-minute retest, Prometheus recorded one continuous firing series, but the Telegram integration recorded three notifications. The original notification bodies were not logged. The following replay reproduced that count with Alertmanager 0.35.1 and the local receiver.
+
+[Prometheus 3.17 retains resolved alerts for 15 minutes](https://github.com/prometheus/prometheus/blob/v3.17.0/rules/alerting.go#L366-L368). A late resolution can change an active group's set of resolved alerts. [Alertmanager checks this change before the repeat interval](https://github.com/prometheus/alertmanager/blob/v0.35.1/notify/dedup_stage.go#L48-L89). If the group still has a firing member, the message header still reads FIRING.
+
+| Replay step | Group by alert, job and version | Add Pod to group key |
+| --- | --- | --- |
+| New Pod fails | FIRING | FIRING |
+| Previous Pod's resolution arrives again | FIRING | No notification |
+| New Pod recovers | RESOLVED | RESOLVED |
+
+### Live retest with Pod grouping
+
+On 27 December 2026 the lab held the failed update for two minutes from the first active alert. The table shows cumulative counters from Alertmanager for the Telegram integration.
+
+| Time (UTC) | Observation | Notifications | Failures |
+| --- | --- | ---: | ---: |
+| 14:35:51 | Model warning active for v9999 | 7 | 0 |
+| 14:35:54 | First send observed | 8 | 0 |
+| 14:37:28 | Further alert updates received during the fault | 8 | 0 |
+| 14:37:51 | Rollback started | 8 | 0 |
+| 14:37:59 | Warning cleared and recovery sent | 9 | 0 |
+| 14:38:40 | No delayed duplicate or active alert | 9 | 0 |
+
+Both v2 replicas remained ready, the Service probe succeeded, and all 12 post-rollback predictions matched. Recovery notifications remain enabled and the 30-minute reminder interval is unchanged. The [grouping test](../tests/test_delivery.py) checks that the two Pods have distinct keys. The local replay verified message order, and the live run verified the counter increase of two.
