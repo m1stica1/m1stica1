@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="450" viewBox="0 0 1140 450" role="img" aria-labelledby="title desc">
+  <title id="title">Batch completion estimates during a Kubernetes rollout</title>
+  <desc id="desc">The Service kept serving version 2 when model 9999 could not load. All four sets of twelve predictions matched the expected run, version and value.</desc>
+  <rect width="1140" height="450" rx="20" fill="#0c1a2c"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#eef6ff">
+    <text x="44" y="46" font-size="16" letter-spacing="2.4" font-weight="700" fill="#69ecd1">MLFLOW   /   FASTAPI   /   KUBERNETES</text>
+    <text x="44" y="98" font-size="38" font-weight="700">A missing model stops the rollout</text>
+    <text x="45" y="134" font-size="20" fill="#b9cde0">One test job · 2,048 MB of input · 4 workers · 3 jobs ahead</text>
+    <g transform="translate(905 36)" text-anchor="end">
+      <text x="188" y="47" font-size="43" font-weight="700" fill="#69ecd1">48 / 48</text>
+      <text x="188" y="78" font-size="18" fill="#b9cde0">predictions verified</text>
+    </g>
+    <path d="M44 161H1096 M44 213H1096 M44 259H1096 M44 305H1096 M44 351H1096 M44 397H1096" stroke="#293e54"/>
+    <g fill="#a5bdd6" font-size="15" font-weight="600" letter-spacing="1.6">
+      <text x="47" y="194">STAGE</text>
+      <text x="345" y="194">REQUESTED</text>
+      <text x="540" y="194">SERVED</text>
+      <text x="716" y="194">ESTIMATE</text>
+      <text x="1092" y="194" text-anchor="end">MATCHES</text>
+    </g>
+    <g transform="translate(0 244)" font-size="21">
+      <text x="47" fill="#96aec7" font-size="17">01</text>
+      <text x="92" font-weight="600" fill="#eef6ff">Baseline</text>
+      <text x="346" fill="#eef6ff">v1</text>
+      <circle cx="548" cy="-7" r="6" fill="#69ecd1"/>
+      <text x="567">v1</text>
+      <text x="716">99.006 s</text>
+      <text x="1092" text-anchor="end" fill="#69ecd1">12 / 12</text>
+    </g>
+    <g transform="translate(0 290)" font-size="21">
+      <text x="47" fill="#96aec7" font-size="17">02</text>
+      <text x="92" font-weight="600" fill="#eef6ff">Candidate</text>
+      <text x="346" fill="#eef6ff">v2</text>
+      <circle cx="548" cy="-7" r="6" fill="#69ecd1"/>
+      <text x="567">v2</text>
+      <text x="716">90.414 s</text>
+      <text x="1092" text-anchor="end" fill="#69ecd1">12 / 12</text>
+    </g>
+    <g transform="translate(0 336)" font-size="21">
+      <rect x="34" y="-30" width="1072" height="44" rx="6" fill="#352e2a"/>
+      <text x="47" fill="#96aec7" font-size="17">03</text>
+      <text x="92" font-weight="600" fill="#ffc17b">Stalled rollout</text>
+      <text x="346" fill="#ffc17b">v9999</text>
+      <circle cx="548" cy="-7" r="6" fill="#69ecd1"/>
+      <text x="567">v2</text>
+      <text x="716">90.414 s</text>
+      <text x="1092" text-anchor="end" fill="#69ecd1">12 / 12</text>
+    </g>
+    <g transform="translate(0 382)" font-size="21">
+      <text x="47" fill="#96aec7" font-size="17">04</text>
+      <text x="92" font-weight="600" fill="#eef6ff">After undo</text>
+      <text x="346" fill="#eef6ff">v2</text>
+      <circle cx="548" cy="-7" r="6" fill="#69ecd1"/>
+      <text x="567">v2</text>
+      <text x="716">90.414 s</text>
+      <text x="1092" text-anchor="end" fill="#69ecd1">12 / 12</text>
+    </g>
+    <text x="45" y="430" font-size="17" fill="#b9cde0">At stage 03 the new Pod returned HTTP 503 on readiness. Only the two v2 Pods received Service traffic.</text>
+  </g>
+</svg>
