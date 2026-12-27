@@ -16,7 +16,13 @@ A Terraform module turns a service catalog into Prometheus scrape targets. When 
 
 The service stays reachable while simulated **5xx errors climb from 1% to 10%** and p95 latency rises from 100 ms to 1 s. The dashboard distinguishes this failure from a missing scrape target. Run it on its own or connect the Terraform catalog.
 
-[Incident timeline](https://github.com/m1stica1/m1stica1/tree/main/prometheus-grafana#checkout-monitoring-with-prometheus-and-grafana) · [Dashboard](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/grafana/dashboards/checkout.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/prometheus/rules.yml) · [Live check](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/tests/check_stack.py)
+[Docker acceptance run](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/evidence/docker.md) · [Dashboard](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/grafana/dashboards/checkout.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/prometheus/rules.yml) · [Check alert recovery](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/tests/observe.py)
+
+### [Model Releases · n8n & MLOps](https://github.com/m1stica1/m1stica1/tree/main/n8n-mlops)
+
+An n8n workflow compares service load forecasts on 192 held-out synthetic observations. It promotes a regression that reduces mean absolute error by **54.25%**, rejects a weaker model and verifies the active forecast. The final check rolls back to the baseline.
+
+[Workflow](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/workflow.json) · [Training code](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/service/model.py) · [Release decisions](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/evidence/release.json) · [Registry tests](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/tests/test_registry.py)
 
 ## Reliability labs
 
