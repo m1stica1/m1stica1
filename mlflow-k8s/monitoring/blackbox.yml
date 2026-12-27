@@ -1,0 +1,12 @@
+modules:
+  batch_predict:
+    prober: http
+    timeout: 1200ms
+    http:
+      method: POST
+      preferred_ip_protocol: ip4
+      follow_redirects: false
+      valid_status_codes: [200]
+      headers:
+        Content-Type: application/json
+      body: '{"input_mb":2048,"workers":4,"queue_depth":3}'

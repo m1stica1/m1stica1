@@ -4,5 +4,8 @@
 !tests
 !tests/*.py
 !drill.py
+!monitoring
+monitoring/*
+!monitoring/alertmanager.yml
 !requirements.txt
 !Dockerfile

@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: telegram-stub
+spec:
+  selector: {app: telegram-stub}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telegram-stub
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: telegram-stub}
+  template:
+    metadata:
+      labels: {app: telegram-stub}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: telegram-stub
+          image: batch-time:local
+          imagePullPolicy: Never
+          command: ["python", "-m", "app.telegram_stub"]
+          ports:
+            - {containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 2
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 10m, memory: 24Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          volumeMounts:
+            - {name: scratch, mountPath: /tmp}
+      volumes:
+        - name: scratch
+          emptyDir: {sizeLimit: 16Mi}

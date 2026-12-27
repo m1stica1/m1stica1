@@ -20,3 +20,22 @@ groups:
           severity: critical
         annotations:
           summary: Fewer than two batch API pods report a ready model
+
+      - alert: BatchAPIDown
+        expr: probe_success{job="batch-probe"} == 0
+        for: 8s
+        labels:
+          job: batch-api
+          severity: critical
+        annotations:
+          summary: The batch API prediction probe is failing
+
+      - alert: BatchProbeMissing
+        # A failed or missing exporter scrape cannot establish an API outage.
+        expr: (max(up{job="batch-probe"}) or vector(0)) == 0
+        for: 30s
+        labels:
+          job: batch-probe
+          severity: warning
+        annotations:
+          summary: Prometheus cannot scrape the batch prediction probe

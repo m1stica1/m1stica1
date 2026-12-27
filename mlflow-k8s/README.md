@@ -4,7 +4,7 @@ What happens to predictions when a release points to a missing model? This lab t
 
 ![Four rollout stages. All 48 sampled predictions matched their expected model and value.](evidence/rollout.svg)
 
-[Run the drill](#run-the-drill) · [Grafana dashboard](monitoring/batch.json) · [Monitoring results](evidence/monitoring.md) · [Rollout logs](evidence/acceptance.md) · [Kubernetes manifests](k8s/)
+[Run the drill](#run-the-drill) · [Telegram delivery](evidence/notifications.md) · [Grafana dashboard](monitoring/batch.json) · [Monitoring results](evidence/monitoring.md) · [Rollout logs](evidence/acceptance.md) · [Kubernetes manifests](k8s/)
 
 ## From a training run to a prediction
 
@@ -41,7 +41,34 @@ The [FastAPI Service](k8s/serve.yaml) routes client requests to ready Pods. [Pro
 - **BatchModelLoadFailed** fires after six seconds with a reported model readiness of zero. Inspect the Pod and version labels, then check the version in MLflow and the worker startup logs. A missing artifact, invalid coefficients or a failed registry connection can all block readiness.
 - **BatchReplicaShortage** fires after ten seconds with fewer than two reporting workers ready, including a complete loss of metrics. Check scrape targets and Pod health before diagnosing capacity. During a rejected rollout, preserve the two healthy replicas while fixing the pin.
 
-The [alert rules](monitoring/rules.yml) run inside Prometheus. The local lab sends no external notifications. [Rule fixtures](monitoring/rules.test.yml) cover the failed update, reduced capacity, recovery and missing data.
+- **BatchAPIDown** fires after eight seconds of failed predictions through the Service. [Blackbox Exporter](monitoring/blackbox.yml) sends a valid JSON request to `POST /predict` every two seconds and expects HTTP 200. If the Pods are ready, check the Service selector and EndpointSlices.
+- **BatchProbeMissing** fires when Prometheus cannot scrape the exporter for 30 seconds. Restore the exporter or its scrape configuration before drawing conclusions about the API.
+
+The [four rules](monitoring/rules.yml) run inside Prometheus. [Rule fixtures](monitoring/rules.test.yml) cover failures and recovery, including a missing probe target.
+
+## Send alerts to Telegram
+
+Prometheus forwards firing and resolved alerts to [Alertmanager](k8s/alertmanager.yaml). The [Telegram receiver](monitoring/alertmanager.yml) groups by alert name, job and model version. It waits two seconds for a new group and six seconds between updates. Unresolved groups repeat every 30 minutes.
+
+The default drill uses the native Telegram integration with a [local Bot API stub](app/telegram_stub.py) and dummy values. It requires no account. A [delivery check](app/check_delivery.py) verifies the four messages in order, rejects duplicates, checks the active alerts and confirms the prediction probe recovers. The second fault temporarily makes the lab Service select no Pods. The runner restores its original selector in a `finally` block.
+
+| Fault injected | Service probe | Ready models | Notifications |
+| --- | --- | ---: | --- |
+| Pin missing model v9999 | Healthy | 2 | BatchModelLoadFailed → resolved after rollback |
+| Remove the Service route | Failed | 2 | BatchAPIDown → resolved after restoring the route |
+
+[See the two local runs and delivery counters](evidence/notifications.md).
+
+### Optional live delivery
+
+Use a private test bot and chat. The live run deliberately triggers both incidents and sends real messages to the selected chat.
+
+1. Create a bot with [BotFather](https://t.me/BotFather) and send `/start` to the new bot in a private conversation.
+2. From `mlflow-k8s`, create the ignored directory `.local` and copy [telegram.env.example](telegram.env.example) to `.local/telegram.env`. Fill in the token in a text editor. Keep it out of shell arguments, screenshots and commits.
+3. Enter a numeric chat ID or leave it blank and run `python -m app.delivery`. The [setup helper](app/delivery.py) accepts one distinct private chat with a pending `/start`. It never sends a message or prints the credentials. For bots using a webhook or another update consumer, configure the ID manually. See [Telegram getUpdates](https://core.telegram.org/bots/api#getupdates).
+4. Run `python drill.py --telegram` for one complete test or add `--keep` to continue monitoring. Without `--telegram`, the runner ignores the local credentials even if the file exists.
+
+The runner passes the configuration and credentials to a Kubernetes Secret over standard input. [Alertmanager reads the token and chat ID from files](https://prometheus.io/docs/alerting/latest/configuration/#telegram_config). Only the live mode points the receiver at the official Telegram API. The ignored file is plaintext and stays on your computer. Removing the lab cluster removes its Secret. For a permanent environment use a secret manager, limit cluster access and tune the lab's short alert intervals.
 
 ## Run the drill
 
@@ -53,7 +80,7 @@ cd m1stica1/mlflow-k8s
 python drill.py
 ```
 
-[The runner](drill.py) runs 26 tests in a container without network access, creates a fresh single-node kind cluster with its own kubeconfig, loads the images and starts the drill in namespace `batch-lab`. It uses per-run image tags and fills in the image names in the manifests. All Services are internal. The runner also runs `promtool` and [checks every panel](app/observe.py) through Grafana's Prometheus proxy at each rollout stage.
+[The runner](drill.py) runs 35 tests in a container with external networking disabled, creates a fresh single-node kind cluster with its own kubeconfig, loads the images and starts the drill in namespace `batch-lab`. It uses per-run image tags and fills in the image names in the manifests. All Services are internal. The runner validates Alertmanager with `amtool`, tests the rules with `promtool` and [checks every panel](app/observe.py) through Grafana's Prometheus proxy at each rollout stage.
 
 **Expected failure during the third stage** — `deployment "batch-api" exceeded its progress deadline`. Allow about 45 seconds for this step. The script checks the Deployment condition, Pod state, ready endpoints and HTTP responses. A timeout alone cannot pass the test. Look for an exit code of zero and the final line below.
 

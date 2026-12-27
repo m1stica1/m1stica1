@@ -9,6 +9,7 @@ USER 10001:10001
 
 FROM base AS test
 COPY drill.py .
+COPY monitoring/alertmanager.yml ./monitoring/
 COPY tests/*.py ./tests/
 CMD ["python", "-m", "unittest", "discover", "-s", "tests", "-v"]
 

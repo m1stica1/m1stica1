@@ -7,3 +7,4 @@ mlruns/
 mlartifacts/
 .kube/
 .local/
+telegram.env

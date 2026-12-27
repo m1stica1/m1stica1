@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: alertmanager
+spec:
+  selector: {app: alertmanager}
+  ports:
+    - {name: http, port: 9093, targetPort: 9093}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alertmanager
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: alertmanager}
+  template:
+    metadata:
+      labels: {app: alertmanager}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: alertmanager
+          image: batch-alertmanager:local
+          imagePullPolicy: Never
+          args:
+            - --config.file=/etc/alertmanager/alertmanager.yml
+            - --cluster.listen-address=
+            - --storage.path=/alertmanager
+            - --data.retention=2h
+          ports:
+            - {containerPort: 9093}
+          readinessProbe:
+            httpGet: {path: /-/ready, port: 9093}
+            periodSeconds: 2
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 192Mi}
+          volumeMounts:
+            - {name: config, mountPath: /etc/alertmanager, readOnly: true}
+            - {name: data, mountPath: /alertmanager}
+            - {name: scratch, mountPath: /tmp}
+      volumes:
+        - name: config
+          secret:
+            secretName: alertmanager-config
+            defaultMode: 0440
+            items:
+              - {key: alertmanager.yml, path: alertmanager.yml}
+              - {key: bot_token, path: bot_token}
+              - {key: chat_id, path: chat_id}
+        - name: data
+          emptyDir: {sizeLimit: 64Mi}
+        - name: scratch
+          emptyDir: {sizeLimit: 16Mi}

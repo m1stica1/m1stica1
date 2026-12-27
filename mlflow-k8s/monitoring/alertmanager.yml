@@ -1,0 +1,27 @@
+route:
+  receiver: telegram
+  group_by: [alertname, job, version]
+  group_wait: 2s
+  group_interval: 6s
+  repeat_interval: 30m
+
+receivers:
+  - name: telegram
+    telegram_configs:
+      - api_url: http://telegram-stub:8080
+        bot_token_file: /etc/alertmanager/bot_token
+        chat_id_file: /etc/alertmanager/chat_id
+        send_resolved: true
+        parse_mode: ""
+        message: |-
+          [{{ .Status | toUpper }}] {{ .GroupLabels.alertname }} · {{ .CommonLabels.severity }}
+          Batch lab · {{ .GroupLabels.job }}{{ with .GroupLabels.version }} · v{{ . }}{{ end }}
+          {{ if eq .Status "resolved" -}}
+          {{ if eq .GroupLabels.alertname "BatchAPIDown" }}The prediction probe is healthy again.
+          {{- else if eq .GroupLabels.alertname "BatchModelLoadFailed" }}The model load warning cleared. Check the active version after rollback.
+          {{- else }}The alert condition cleared.{{ end }}
+          {{- else -}}
+          {{ if eq .GroupLabels.alertname "BatchAPIDown" }}FastAPI prediction probe failed. Check the Service and its ready endpoints.
+          {{- else if eq .GroupLabels.alertname "BatchModelLoadFailed" }}Model load failed. Check the MLflow registry pin and worker logs.
+          {{- else }}{{ .CommonAnnotations.summary }}{{ end }}
+          {{- end }}

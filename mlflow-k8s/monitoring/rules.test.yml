@@ -67,3 +67,60 @@ tests:
       - alertname: BatchModelLoadFailed
         eval_time: 10s
         exp_alerts: []
+
+  - name: A working exporter reports a sustained Service failure and recovery
+    interval: 2s
+    input_series:
+      - series: 'up{job="batch-probe",instance="http://batch-api:8000/predict"}'
+        values: '1+0x18'
+      - series: 'probe_success{job="batch-probe",instance="http://batch-api:8000/predict"}'
+        values: '1 0+0x15 1'
+    alert_rule_test:
+      - alertname: BatchAPIDown
+        eval_time: 8s
+        exp_alerts: []
+      - alertname: BatchAPIDown
+        eval_time: 10s
+        exp_alerts:
+          - exp_labels: {job: batch-api, instance: "http://batch-api:8000/predict", severity: critical}
+            exp_annotations: {summary: The batch API prediction probe is failing}
+      - alertname: BatchProbeMissing
+        eval_time: 32s
+        exp_alerts: []
+      - alertname: BatchAPIDown
+        eval_time: 34s
+        exp_alerts: []
+
+  - name: A failed exporter scrape triggers a separate warning and recovers
+    interval: 2s
+    input_series:
+      - series: 'up{job="batch-probe",instance="http://batch-api:8000/predict"}'
+        values: '0+0x15 1'
+    alert_rule_test:
+      - alertname: BatchProbeMissing
+        eval_time: 28s
+        exp_alerts: []
+      - alertname: BatchProbeMissing
+        eval_time: 30s
+        exp_alerts: &missing
+          - exp_labels: {job: batch-probe, severity: warning}
+            exp_annotations: {summary: Prometheus cannot scrape the batch prediction probe}
+      - alertname: BatchAPIDown
+        eval_time: 30s
+        exp_alerts: []
+      - alertname: BatchProbeMissing
+        eval_time: 32s
+        exp_alerts: []
+
+  - name: A missing probe target is detected even with an unrelated healthy scrape
+    interval: 2s
+    input_series:
+      - series: 'up{job="batch-api",pod="stable-a"}'
+        values: '1+0x15'
+    alert_rule_test:
+      - alertname: BatchProbeMissing
+        eval_time: 30s
+        exp_alerts: *missing
+      - alertname: BatchAPIDown
+        eval_time: 30s
+        exp_alerts: []

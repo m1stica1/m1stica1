@@ -10,12 +10,18 @@ import tempfile
 import time
 from pathlib import Path
 
+from app.delivery import CREDENTIALS, read_settings, secret
+
 ROOT = Path(__file__).resolve().parent
 NODE = ("kindest/node:v1.37.0@sha256:"
         "a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5")
 TRACKING = "ghcr.io/mlflow/mlflow:v3.19.0"
 DIGEST = "sha256:a4d5f76fe30e96644497b5d9ec8956364b73f4a5e6164806df1536926437a056"
 MONITORS = {
+    "alertmanager": ("prom/alertmanager:v0.35.1@sha256:"
+                     "4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36"),
+    "blackbox": ("prom/blackbox-exporter:v0.30.0@sha256:"
+                 "a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e"),
     "prometheus": ("prom/prometheus:v3.17.0@sha256:"
                    "a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"),
     "grafana": ("grafana/grafana:13.4.1@sha256:"
@@ -23,9 +29,10 @@ MONITORS = {
 }
 
 
-def run(*args, capture=False, text=None, check=True, env=None):
+def run(*args, capture=False, text=None, check=True, env=None, private=False):
     result = subprocess.run(args, cwd=ROOT, input=text, text=True, encoding="utf-8",
-                            stdout=subprocess.PIPE if capture else None,
+                            stdout=subprocess.DEVNULL if private else subprocess.PIPE if capture else None,
+                            stderr=subprocess.DEVNULL if private else None,
                             check=check, env=env)
     return result.stdout.strip() if capture else result.returncode
 
@@ -76,8 +83,9 @@ def failed_candidate(deploy, pods, slices):
 
 
 class Lab:
-    def __init__(self, name, directory):
+    def __init__(self, name, directory, live=False):
         self.name = name
+        self.live = live
         self.config = Path(directory) / "config"
         self.env = dict(os.environ, KUBECONFIG=str(self.config), KIND_EXPERIMENTAL_PROVIDER="docker")
         self.image = "batch-time:" + name
@@ -121,6 +129,40 @@ class Lab:
         self.k("logs", "job/train", check=False)
         raise RuntimeError("Training failed or timed out")
 
+    def notifications(self):
+        # Send sensitive data only via stdin. Never include it in arguments or annotations.
+        self.k("create", "-f", "-", text=json.dumps(secret(self.live)), private=True)
+        if not self.live:
+            self.create("telegram-stub.yaml")
+            self.k("rollout", "status", "deployment/telegram-stub", "--timeout=90s")
+        self.k("create", "configmap", "blackbox", "--from-file=monitoring/blackbox.yml")
+        for component in ("blackbox", "alertmanager"):
+            self.create(component + ".yaml")
+            self.k("rollout", "status", "deployment/" + component, "--timeout=90s")
+        self.k("exec", "deployment/alertmanager", "--", "amtool", "check-config",
+               "/etc/alertmanager/alertmanager.yml")
+
+    def delivered(self, step):
+        mode = "live" if self.live else "local"
+        self.k("exec", "pod/probe", "--", "python", "-m", "app.check_delivery", str(step), mode)
+
+    def api_outage(self):
+        # A fresh lab Service can temporarily select no Pods. Keep both models running.
+        selector = self.get("service/batch-api")["spec"]["selector"]
+        if selector != {"app": "batch-api"}:
+            raise RuntimeError("Unexpected Service selector")
+        def route(before, after):
+            patch = [{"op": "test", "path": "/spec/selector", "value": before},
+                     {"op": "replace", "path": "/spec/selector", "value": after}]
+            self.k("patch", "service/batch-api", "--type=json", "-p", json.dumps(patch))
+        blocked = {**selector, "drill": "offline"}
+        route(selector, blocked)
+        try:
+            self.delivered(3)
+        finally:
+            route(blocked, selector)
+        self.delivered(4)
+
     def monitoring(self):
         configs = {
             "prometheus": ["prometheus.yml", "rules.yml", "rules.test.yml"],
@@ -155,8 +197,11 @@ class Lab:
         self.create("serve.yaml")
         self.k("wait", "--for=condition=Ready", "pod/probe", "--timeout=90s")
         rollout()
+        self.notifications()
+        self.monitoring()
         probe("baseline")
         self.observe("baseline")
+        self.delivered(0)
         self.k("set", "env", "deployment/batch-api", "MODEL_VERSION=2")
         rollout()
         probe("candidate")
@@ -171,25 +216,34 @@ class Lab:
         )
         print("Verified stalled update and exactly two ready v2 endpoints", flush=True)
         probe("candidate", failed_ip)
-        self.observe("stalled")
-        self.k("rollout", "undo", "deployment/batch-api")
+        try:
+            self.observe("stalled")
+            self.delivered(1)
+        finally:
+            self.k("rollout", "undo", "deployment/batch-api")
         rollout()
         env = self.get("deployment/batch-api")["spec"]["template"]["spec"]["containers"][0]["env"]
         if not any(v["name"] == "MODEL_VERSION" and v["value"] == "2" for v in env):
             raise RuntimeError("Undo did not restore the v2 pin")
         probe("candidate")
         self.observe("restored")
+        self.delivered(2)
+        self.api_outage()
         print("PASS: versions 1 -> 2 -> refused 9999 -> restored 2", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--keep", action="store_true", help="retain the cluster for inspection")
+    parser.add_argument("--telegram", action="store_true",
+                        help="send real alerts and recovery messages to the configured Telegram chat")
     args = parser.parse_args()
+    if args.telegram:
+        read_settings(CREDENTIALS)
     check_engine()
     name = "batchlab-" + secrets.token_hex(5)
     directory = tempfile.mkdtemp(prefix=name + "-")
-    lab = Lab(name, directory)
+    lab = Lab(name, directory, args.telegram)
     test_image = lab.image + "-tests"
     created = False
     tags = []
@@ -219,12 +273,12 @@ def main():
         lab.load(lab.image)
         lab.k("rollout", "status", "deployment/mlflow", "--timeout=150s")
         runs = lab.train()
-        lab.monitoring()
         lab.serve(runs)
     finally:
         if created and args.keep:
             print(f"Retained {name}. Inspect with kubectl --kubeconfig \"{lab.config}\" -n batch-lab get pods")
-            for service, ports in (("grafana", "3001:3000"), ("prometheus", "9091:9090")):
+            for service, ports in (("grafana", "3001:3000"), ("prometheus", "9091:9090"),
+                                   ("alertmanager", "9093:9093")):
                 print(f'kubectl --kubeconfig "{lab.config}" -n batch-lab port-forward '
                       f'--address 127.0.0.1 svc/{service} {ports}')
             print(f"Cleanup: kind delete cluster --name {name} --kubeconfig \"{lab.config}\"")
