@@ -15,7 +15,7 @@ Start with these reproducible, AI-assisted learning labs. Each repository explai
 | --- | --- | --- |
 | [Release & Rollback Lab](https://github.com/m1stica1/devops-release-lab) | Health-gated release promotion, atomic manifest updates, rejected candidates, rollback, CI | 6 tests passed |
 | [Ansible Configuration Lab](https://github.com/m1stica1/ansible-config-lab) | Configuration validation, change-triggered handlers, idempotency, live revision checks | 3 acceptance scenarios passed |
-| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | Rolling updates, HTTP readiness, Service routing and explicit rollback | 11 local tests passed; cluster drill pending |
+| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | Rolling updates, direct Pod readiness, EndpointSlice evidence, Service routing and explicit rollback | 28 local tests passed; cluster drill pending |
 
 The labs are learning projects, not commercial deployments. Hosted CI and container validation are documented separately from local results.
 
