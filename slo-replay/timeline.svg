@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="454" viewBox="0 0 1140 454" role="img" aria-labelledby="title description">
+  <title id="title">Error budget burn rate during the simulated incident</title>
+  <desc id="description">Minutes 55 to 90 of the replay. Both rates meet the 14.4 times threshold from minute 69 through 79. At minute 80, the 5-minute rate falls to 1 while the 60-minute rate remains at 25.75.</desc>
+  <!-- Source: python replay.py with the series option (minutes 55 to 90, one sample per minute). -->
+  <rect width="1140" height="454" rx="20" fill="#0c1a2c"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#eef6ff">
+    <text x="40" y="55" font-size="32" font-weight="700">Error budget burn rate</text>
+    <g font-size="23">
+      <path d="M624 47h38" stroke="#61ecd2" stroke-width="5"/><text x="674" y="55">5 min</text>
+      <path d="M765 47h38" stroke="#a2bcff" stroke-width="5"/><text x="815" y="55">60 min</text>
+      <path d="M916 47h38" stroke="#ffc37d" stroke-width="3" stroke-dasharray="8 5"/><text x="966" y="55">Threshold</text>
+    </g>
+    <rect x="492" y="105" width="308" height="260" fill="#834e30" opacity=".34"/>
+    <path d="M492 105V365M800 105V365" fill="none" stroke="#ffc37d" stroke-width="2" opacity=".8"/>
+    <text x="646" y="98" font-size="21" font-weight="700" fill="#ffd097" letter-spacing="2" text-anchor="middle">ALERT ACTIVE</text>
+    <g stroke="#385064">
+      <path d="M100 130H1080"/>
+      <path d="M100 188.75H1080"/>
+      <path d="M100 247.5H1080"/>
+      <path d="M100 306.25H1080"/>
+      <path d="M100 365H1080"/>
+    </g>
+    <g font-size="21" fill="#b9cddd" text-anchor="end">
+      <text x="85" y="137">100×</text>
+      <text x="85" y="195.75">75×</text>
+      <text x="85" y="254.5">50×</text>
+      <text x="85" y="372">0×</text>
+      <text x="85" y="338.16" fill="#ffc37d">14.4×</text>
+    </g>
+    <g fill="none" stroke-linejoin="round">
+      <path d="M100 331.16H1080" stroke="#ffc37d" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <path d="M100 362.65H128H156H184H212H240H268V316.12H296V269.59H324V223.06H352V176.53H380V130H408H436H464H492H520H548H576H604H632H660H688V176.53H716V223.06H744V269.59H772V316.12H800V362.65H828H856H884H912H940H968H996H1024H1052H1080" stroke="#61ecd2" stroke-width="5"/>
+      <path d="M240 362.65H268V358.77H296V354.89H324V351.02H352V347.14H380V343.26H408V339.38H436V335.51H464V331.63H492V327.75H520V323.88H548V320H576V316.12H604V312.24H632V308.37H660V304.49H688H716H744H772H800H828H856H884H912H940H968H996H1024H1052H1080" stroke="#a2bcff" stroke-width="4.5"/>
+    </g>
+    <g fill="#ffc37d" stroke="#0c1a2c" stroke-width="2">
+      <circle cx="492" cy="327.75" r="7"/><circle cx="800" cy="362.65" r="7"/>
+    </g>
+    <g font-size="22" text-anchor="middle" fill="#b9cddd">
+      <text x="100" y="401">55</text>
+      <text x="240" y="401">60</text>
+      <text x="380" y="401">65</text>
+      <text x="492" y="401" fill="#ffc37d" font-weight="700">69</text>
+      <text x="660" y="401">75</text>
+      <text x="800" y="401" fill="#ffc37d" font-weight="700">80</text>
+      <text x="940" y="401">85</text>
+      <text x="1080" y="401">90</text>
+      <text x="590" y="435" font-size="20">Minute of replay</text>
+    </g>
+  </g>
+</svg>
