@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="318" viewBox="0 0 1140 318" role="img" aria-labelledby="title description">
+  <title id="title">Terraform detects and repairs drift</title>
+  <desc id="description">Three consecutive plan exit codes. A healthy file returns zero. Replacing the list with an empty array returns two. After apply, the plan returns zero again.</desc>
+  <rect width="1140" height="318" rx="20" fill="#0c1a2c"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="40" y="55" font-size="32" fill="#eef6ff" font-weight="700">Service discovery drift</text>
+    <text x="1100" y="54" font-size="23" text-anchor="end" font-family="Consolas, monospace" fill="#b9cddd">terraform plan -detailed-exitcode</text>
+    <path d="M40 80H1100M40 204H1100" stroke="#385064" stroke-width="1.5"/>
+    <path d="M341 146h42m-11-11 11 11-11 11m339-11h42m-11-11 11 11-11 11" fill="none" stroke="#7296ac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(42 110)">
+      <path d="M0 10 10 0H43L58 15V70H0Z" fill="#143a44" stroke="#69ecd1" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M43 0V15H58M13 30H45M13 42H45M13 54H31" stroke="#69ecd1" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+      <text x="80" y="26" fill="#eff6fd" font-size="26" font-weight="700">After apply</text>
+      <text x="80" y="60" fill="#c1d4e2" font-size="22">1 target</text>
+      <text x="0" y="130" font-family="Consolas, monospace" fill="#69ecd1" font-size="27" font-weight="700">exit 0</text>
+      <text x="0" y="166" fill="#c1d4e2" font-size="22">No changes</text>
+    </g>
+    <g transform="translate(412 110)">
+      <path d="M0 10 10 0H43L58 15V70H0Z" fill="#41312e" stroke="#ffc180" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M43 0V15H58M13 30H45M13 42H45M13 54H31" stroke="#ffc180" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+      <text x="80" y="26" fill="#eff6fd" font-size="26" font-weight="700">Manual edit</text>
+      <text x="80" y="60" fill="#c1d4e2" font-size="22">0 targets</text>
+      <text x="0" y="130" font-family="Consolas, monospace" fill="#ffc180" font-size="27" font-weight="700">exit 2</text>
+      <text x="0" y="166" fill="#c1d4e2" font-size="22">Recreate the file</text>
+    </g>
+    <g transform="translate(782 110)">
+      <path d="M0 10 10 0H43L58 15V70H0Z" fill="#143a44" stroke="#69ecd1" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M43 0V15H58M13 30H45M13 42H45M13 54H31" stroke="#69ecd1" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+      <text x="80" y="26" fill="#eff6fd" font-size="26" font-weight="700">After repair</text>
+      <text x="80" y="60" fill="#c1d4e2" font-size="22">1 target</text>
+      <text x="0" y="130" font-family="Consolas, monospace" fill="#69ecd1" font-size="27" font-weight="700">exit 0</text>
+      <text x="0" y="166" fill="#c1d4e2" font-size="22">Original bytes restored</text>
+    </g>
+  </g>
+</svg>
