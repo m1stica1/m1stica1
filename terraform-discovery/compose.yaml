@@ -1,0 +1,9 @@
+services:
+  terraform:
+    image: hashicorp/terraform:1.12.2@sha256:f5ac787eee9d292b6a3b97d40f04019ce08189d356233fc73d5ec7ef8529cce2
+    working_dir: /work
+    volumes:
+      - .:/work
+    environment:
+      CHECKPOINT_DISABLE: "1"
+    command: ["version"]

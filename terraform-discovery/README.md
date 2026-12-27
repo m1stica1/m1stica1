@@ -31,6 +31,23 @@ terraform plan -detailed-exitcode
 Review the plan before confirming each apply. Expect one local file and
 `active_targets = 1`. The next plan should return **0** (no changes).
 
+### Run Terraform in a container
+
+The [Compose service](compose.yaml) mounts this directory at `/work`. From
+`terraform-discovery/`, run these commands instead of the host CLI.
+
+```sh
+docker compose run --rm terraform init -lockfile=readonly
+docker compose run --rm terraform test
+docker compose run --rm terraform apply
+docker compose run --rm terraform plan -detailed-exitcode
+```
+
+The lock file includes Linux and Windows amd64 provider checksums.
+Use one Terraform process at a time. Both methods share the same state file.
+See the [container drill](../prometheus-grafana/evidence/docker.md) for the
+live discovery test, alert recovery and cleanup.
+
 ## Drift recovery
 
 Use the disposable lab output only. In Bash, simulate an accidental edit with
@@ -83,7 +100,7 @@ scrape_configs:
 
 ## Verification and limits
 
-Tested locally with Terraform 1.12.2 and `hashicorp/local` 2.9.1 on Windows.
+Tested with Terraform 1.12.2 and `hashicorp/local` 2.9.1 on Windows and in Linux containers.
 All [seven plan tests](tests/catalog.tftest.hcl) passed, including four
 expected rejections. The drift drill returned **0 → 2 → 0** and the restored
 file matched its original SHA-256 digest.

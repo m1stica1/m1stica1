@@ -10,6 +10,9 @@ with traffic, 5xx share, p95 latency, scrape health and alert history.
 
 [Recorded samples](evidence/observations.csv) · [Alert rules](prometheus/rules.yml) · [Rule tests](prometheus/rules.test.yml) · [Runbook](#runbook)
 
+**Verified in Docker.** The [container drill](evidence/docker.md) uses Terraform
+in a separate container and checks both alerts through recovery.
+
 ## Run with Docker Compose
 
 Start at the root of the cloned repository. Use a local Docker Engine with Linux
@@ -75,6 +78,11 @@ terraform -chdir=../terraform-discovery apply '-var=catalog={}'
 terraform -chdir=../terraform-discovery apply
 ```
 
+Once both incidents have cleared, run `python tests/observe.py --minutes 15`.
+The [history check](tests/observe.py) returns 0 only if it finds both alert
+episodes in that window. Allow a full five-minute cycle after restoring
+discovery.
+
 ## Runbook
 
 | Alert | Condition | First checks |
@@ -98,7 +106,7 @@ promtool test rules prometheus/rules.test.yml
 
 - Python 3.12.16 passed [7 exporter tests](tests/test_app.py). Prometheus 3.17.0 passed [5 rule scenarios](prometheus/rules.test.yml), including threshold boundaries, low traffic, disappearing targets, histogram interpolation and a counter reset.
 - A native Windows run used Terraform 1.12.2 and a loopback exporter address instead of Docker DNS. Removing and restoring the target triggered and cleared the availability alert. During the subsequent spike the error alert fired while scrape health stayed up. The CSV records samples roughly every five seconds. Blank metric cells indicate unavailable samples. Blank alert columns mean no active state was observed.
-- Grafana 13.4.1 loaded the [provisioning files](grafana/provisioning/). The [live check](tests/check_stack.py) passed during the incident and after recovery. Compose configuration validated with both discovery paths. The Docker Engine was offline, so the container startup path remains unverified.
+- Grafana 13.4.1 loaded the [provisioning files](grafana/provisioning/). The [live check](tests/check_stack.py) passed during the incident and after recovery. The [Docker run](evidence/docker.md) verified the Terraform path, the live dashboard queries and alert transitions using the service name `demo:8000`.
 
 ## Cleanup
 
