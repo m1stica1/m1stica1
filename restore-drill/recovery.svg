@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="394" viewBox="0 0 1140 394" role="img" aria-labelledby="title description">
+  <title id="title">Recovery decision for a one-cent discrepancy</title>
+  <desc id="description">Both backups pass SQLite integrity checks. Order 3 in snapshot 002 totals 451 cents but its items cost 450 cents. The drill falls back to snapshot 001 with two orders.</desc>
+  <rect width="1140" height="394" rx="20" fill="#0c1a2c"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#eef6ff">
+    <text x="40" y="55" font-size="32" font-weight="700">A one-cent discrepancy</text>
+    <text x="1100" y="55" text-anchor="end" font-family="Consolas, monospace" font-size="23" fill="#b9cddd">--scenario mismatch</text>
+    <path d="M40 80H1100M40 191H1100M40 297H1100" stroke="#385064" stroke-width="1.5"/>
+    <g font-size="24">
+      <g transform="translate(50 116)" fill="#22384c" stroke="#a2bcff" stroke-width="2.7">
+        <path d="M0 0v41a26 10 0 0 0 52 0V0"/>
+        <ellipse rx="26" ry="10" cx="26"/><path d="M0 20a26 10 0 0 0 52 0"/>
+      </g>
+      <text x="130" y="130" font-weight="700">Snapshot 002</text>
+      <text x="130" y="163" fill="#b9cddd">3 orders</text>
+      <text x="364" y="130" fill="#7ae9d2">Integrity passed</text>
+      <text x="364" y="163">Order 3 totals 451¢ but its items cost 450¢</text>
+      <g transform="translate(50 222)" fill="#164047" stroke="#61ecd2" stroke-width="2.7">
+        <path d="M0 0v41a26 10 0 0 0 52 0V0"/>
+        <ellipse rx="26" ry="10" cx="26"/><path d="M0 20a26 10 0 0 0 52 0"/>
+      </g>
+      <text x="130" y="236" font-weight="700">Snapshot 001</text>
+      <text x="130" y="269" fill="#b9cddd">2 orders</text>
+      <text x="364" y="236" fill="#7ae9d2">Integrity passed</text>
+      <text x="364" y="269">Both order totals match their items</text>
+    </g>
+    <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M912 129l18 18m0-18-18 18" stroke="#ffc37d"/>
+      <path d="m909 244 9 9 16-19" stroke="#61ecd2"/>
+      <path d="M921 169v44m-7-8 7 8 7-8" stroke="#6590ae" stroke-width="2.5"/>
+    </g>
+    <g font-size="23" font-weight="700" letter-spacing="1.7">
+      <text x="954" y="146" fill="#ffc37d">REJECT</text>
+      <text x="954" y="252" fill="#61ecd2">RESTORE</text>
+    </g>
+    <text x="40" y="357" font-size="28" font-weight="700">2 of 3 orders recovered</text>
+    <text x="1100" y="357" font-size="24" text-anchor="end" fill="#ffd097">Order 3 needs reconciliation</text>
+  </g>
+</svg>
