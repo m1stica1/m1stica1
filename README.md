@@ -52,6 +52,23 @@ I built two reusable Terraform modules to deploy an order service in **dev, stag
 
 [Terraform modules](https://github.com/m1stica1/terraform-infrastructure-lab/tree/9d78925a85bc6a6077861fc7c8a21ad158fcb942/infra/modules) · [Local drill results](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/drill.json) · [Environment isolation](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/profiles.json) · [GitHub Actions](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52443478462)
 
+## Kubernetes
+
+### [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab)
+
+What happens when a new Pod starts but fails its readiness probe? I rolled out three versions of an HTTP service in a local **kind** cluster and compared direct requests to the candidate Pod with requests through the ClusterIP Service.
+
+[![The client reaches two ready v2 Pods through the Service. A separate direct request to the unready v3 Pod returns HTTP 503.](https://raw.githubusercontent.com/m1stica1/m1stica1/main/assets/kubernetes-rollout.svg)](https://github.com/m1stica1/m1stica1/blob/main/assets/kubernetes-rollout.svg)
+
+| Rollout phase | Observed result in the [local kind cluster](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/evidence/2026-12-27-kind-run.md) |
+| --- | --- |
+| Deploy v1 | Both replicas became ready. **12/12** Service requests returned v1. |
+| Update to v2 | The rollout completed. **12/12** Service requests returned v2. |
+| Introduce unhealthy v3 | The running v3 Pod returned **HTTP 503** on `/healthz`. EndpointSlice data showed only the two v2 Pods were ready. **12/12** Service requests still returned v2. |
+| Roll back to v2 | After the rollout exceeded its progress deadline, the script ran `kubectl rollout undo` to restore the v2 image. **12/12** requests returned v2. |
+
+[28 local tests passed](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/README.md#verify-without-kubernetes) · [Deployment and Service](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/manifests/workload.yaml) · [Rollout script](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/scripts/rollout.sh#L40-L65) · [Run log](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/evidence/2026-12-27-kind-run.md#sanitized-stdout-excerpt)
+
 ## MLOps
 
 ### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
@@ -98,7 +115,6 @@ python restore-drill/drill.py --scenario mismatch
 
 | Project | What to look for |
 | --- | --- |
-| [Kubernetes Rollout](https://github.com/m1stica1/kubernetes-rollout-lab) | The [rollout script](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/scripts/rollout.sh#L46-L65) checks HTTP 503 on a candidate Pod, inspects EndpointSlices and tests Service routing before rollback. 28 local tests passed. The real local kind drill also passed ([acceptance evidence](https://github.com/m1stica1/kubernetes-rollout-lab/blob/main/evidence/2026-12-27-kind-run.md)). |
 | [Ansible Configuration](https://github.com/m1stica1/ansible-config-lab) | A config change, an identical rerun and an invalid revision cause [exactly one reload](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/acceptance.py#L48-L65) across three scenarios. |
 | [Release & Rollback](https://github.com/m1stica1/devops-release-lab) | The [HTTP integration test](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/tests/test_release.py#L44-L58) shows v2 still serving after v3 fails its health check, then an explicit rollback to v1. All 6 local tests passed. |
 | [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | A Python backend and browser UI for local network inventory. [Device updates](https://github.com/m1stica1/Helper-for-SysAdmins/blob/fe9e9430b992a1f037de0b5021ea0993c60b3eb6/app.py#L224-L263) preserve owner, location and notes across observations. |

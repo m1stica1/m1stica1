@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1040 480" width="1040" height="480" role="img" aria-labelledby="title description">
+  <title id="title">Service routing during the stalled v3 rollout</title>
+  <desc id="description">In the local kind cluster the client sent twelve requests through the ClusterIP Service. Only the two ready v2 Pods were eligible. The same client probed the running but unready v3 Pod directly and received HTTP 503.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#10263e"/><stop offset="1" stop-color="#091322"/>
+    </linearGradient>
+    <linearGradient id="service" x2="0" y2="1">
+      <stop stop-color="#193f60"/><stop offset="1" stop-color="#102b46"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#91bdf4" opacity=".14"/>
+    </pattern>
+    <path id="spoke" d="M0 -19V-4" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/>
+    <g id="pod" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round">
+      <path d="M0 -16L14 -8V8L0 16L-14 8V-8Z" fill="currentColor" fill-opacity=".09"/>
+      <path d="M-14 -8L0 0L14 -8M0 0V16"/>
+    </g>
+    <g id="healthy">
+      <rect width="302" height="62" rx="12" fill="#103538" stroke="#2e766e"/>
+      <use xlink:href="#pod" x="33" y="31" color="#62e6c6"/>
+      <text x="64" y="39" font-size="24" font-weight="700">v2 Pod</text>
+      <path d="M188 31l5 5 10 -11" stroke="#63e6c5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="214" y="38" font-size="21" fill="#80f1d4">Ready</text>
+    </g>
+    <path id="arrow" d="M0 -7L14 0L0 7Z"/>
+  </defs>
+
+  <rect width="1040" height="480" rx="20" fill="url(#background)"/>
+  <rect x="1" y="86" width="1038" height="332" fill="url(#grid)"/>
+  <path d="M0 85H1040M0 418H1040" stroke="#2a435e"/>
+  <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" fill="#f3f8ff">
+    <!-- The header identifies the phase shown, not the state after rollback. -->
+    <g transform="translate(53 43)">
+      <path d="M0 -28L22 -17L27 6L12 25H-12L-27 6L-22 -17Z" fill="#326ce5"/>
+      <circle r="14" fill="none" stroke="#fff" stroke-width="2.5"/>
+      <use xlink:href="#spoke"/><use xlink:href="#spoke" transform="rotate(51.43)"/>
+      <use xlink:href="#spoke" transform="rotate(102.86)"/><use xlink:href="#spoke" transform="rotate(154.29)"/>
+      <use xlink:href="#spoke" transform="rotate(205.71)"/><use xlink:href="#spoke" transform="rotate(257.14)"/>
+      <use xlink:href="#spoke" transform="rotate(308.57)"/>
+      <circle r="4.3" stroke="#fff" stroke-width="2.6" fill="#326ce5"/>
+    </g>
+    <text x="98" y="53" font-size="30" font-weight="700">Service routing during the v3 rollout</text>
+    <text x="1008" y="50" text-anchor="end" fill="#b9d1f6" font-size="20">Local kind cluster</text>
+
+    <g text-anchor="middle">
+      <rect x="32" y="161" width="182" height="138" rx="16" stroke="#496684" stroke-width="1.5" fill="#142b44"/>
+      <g transform="translate(123 202)" stroke="#a8ccff" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <rect x="-25" y="-19" width="50" height="38" rx="5"/>
+        <path d="M-25 -9H25M-12 -1L-6 4L-12 9M-1 9H10"/>
+      </g>
+      <text x="123" y="253" font-size="24" font-weight="700">Client Pod</text>
+      <text x="123" y="279" fill="#bdd2eb" font-size="19">Test traffic</text>
+
+      <rect x="316" y="161" width="224" height="138" rx="16" fill="url(#service)" stroke="#539bde" stroke-width="1.7"/>
+      <g transform="translate(428 202)" stroke="#8ac4ff" stroke-width="2.8" fill="#1a4167">
+        <path d="M0 -11V0H-23V12M0 0H23V12M0 0V12" fill="none"/>
+        <circle cy="-12" r="7"/><circle cx="-23" cy="15" r="5.5"/><circle cy="15" r="5.5"/><circle cx="23" cy="15" r="5.5"/>
+      </g>
+      <text x="428" y="253" font-size="24" font-weight="700">ClusterIP Service</text>
+      <text x="428" y="279" font-family="Consolas, 'Liberation Mono', monospace" fill="#c6def9" font-size="19">demo:8080</text>
+    </g>
+
+    <rect x="656" y="106" width="352" height="292" rx="17" fill="#112239" stroke="#425c7b" stroke-width="1.5"/>
+    <text x="681" y="141" font-size="22" font-weight="700">Deployment</text>
+    <text x="983" y="141" text-anchor="end" font-family="Consolas, 'Liberation Mono', monospace" font-size="20" fill="#aec9ea">demo</text>
+    <use xlink:href="#healthy" x="681" y="161"/>
+    <use xlink:href="#healthy" x="681" y="237"/>
+    <g transform="translate(681 313)">
+      <rect width="302" height="62" rx="12" fill="#3b2631" stroke="#9d535e"/>
+      <use xlink:href="#pod" x="33" y="31" color="#ffa08c"/>
+      <text x="64" y="39" font-size="24" font-weight="700">v3 Pod</text>
+      <path d="M158 25l12 12M170 25l-12 12" stroke="#ff9d8b" stroke-width="3" stroke-linecap="round"/>
+      <text x="181" y="38" font-size="21" fill="#ffb5a4">Not ready</text>
+    </g>
+
+    <!-- Solid paths show eligible Service endpoints. The diagnostic request bypasses the Service. -->
+    <g stroke="#5ce5c5" stroke-width="3.5" fill="none">
+      <path d="M214 230H300M540 230H601M601 230V202Q601 192 611 192H665M601 230V258Q601 268 611 268H665"/>
+      <circle cx="601" cy="230" r="4" fill="#5ce5c5"/>
+    </g>
+    <g fill="#5ce5c5">
+      <use xlink:href="#arrow" x="299" y="230"/>
+      <use xlink:href="#arrow" x="664" y="192"/>
+      <use xlink:href="#arrow" x="664" y="268"/>
+    </g>
+    <text x="265" y="213" fill="#80f1d4" font-size="18" text-anchor="middle" font-weight="700">HTTP</text>
+    <path d="M123 299V332Q123 344 135 344H666" stroke="#ffa08c" stroke-dasharray="8 7" stroke-width="3" fill="none"/>
+    <use xlink:href="#arrow" x="664" y="344" fill="#ffa08c"/>
+    <text x="380" y="332" text-anchor="middle" font-size="20" fill="#ffd1c2">Direct Pod probe</text>
+    <text x="380" y="375" text-anchor="middle" font-size="21" fill="#ffb49f" font-weight="700">GET /healthz → HTTP 503</text>
+
+    <text x="32" y="457" font-size="22" fill="#d2e8ff"><tspan fill="#77efd0" font-weight="700">12/12</tspan> Service requests returned v2</text>
+    <text x="1008" y="457" text-anchor="end" font-size="20" fill="#b9d1f6">maxUnavailable = 0  ·  maxSurge = 1</text>
+  </g>
+</svg>
