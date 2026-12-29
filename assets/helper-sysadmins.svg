@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="414" viewBox="0 0 1040 414" role="img" aria-labelledby="title description">
+  <title id="title">Local device inventory in Helper for SysAdmins</title>
+  <desc id="description">The browser sends HTTP requests to a Python API over loopback and receives JSON. The API matches device records, checks for conflicting edits and reads or writes local JSON files. Under a process lock, each update writes a temporary file, calls fsync and atomically replaces the previous file.</desc>
+  <defs>
+    <linearGradient id="canvas" x2="1" y2="1">
+      <stop stop-color="#10263e"/><stop offset="1" stop-color="#091322"/>
+    </linearGradient>
+    <linearGradient id="browser" x2=".8" y2="1">
+      <stop stop-color="#203e62"/><stop offset="1" stop-color="#142d47"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#91bdf4" opacity=".14"/>
+    </pattern>
+  </defs>
+
+  <rect width="1040" height="414" rx="20" fill="url(#canvas)"/>
+  <rect x="1" y="84" width="1038" height="244" fill="url(#grid)"/>
+  <path d="M0 83H1040M0 328H1040" stroke="#304660"/>
+  <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" fill="#f3f8ff">
+    <g transform="translate(53 42)">
+      <rect x="-24" y="-24" width="48" height="48" rx="13" fill="#143a51" stroke="#398b9c"/>
+      <path d="M-14 11H14" stroke="#40c9cb" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M-10 11V-2M0 11V-12M10 11V-4" stroke="#e8f1f8" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="-10" cy="-2" r="3.9" fill="#40c9cb"/><circle cy="-12" r="3.9" fill="#f0b44c"/><circle cx="10" cy="-4" r="3.9" fill="#48dc98"/>
+    </g>
+    <text x="96" y="52" font-weight="700" font-size="31">Local device inventory</text>
+    <text x="828" y="50" text-anchor="end" font-size="22" fill="#c1d6ef">Loopback</text>
+    <path d="M852 29V55" stroke="#54718c" stroke-width="1.5"/>
+    <text x="1008" y="50" text-anchor="end" font-family="Consolas, 'Liberation Mono', monospace" font-size="24" fill="#82f0d1" font-weight="700">127.0.0.1</text>
+
+    <g text-anchor="middle">
+      <rect x="32" y="112" width="250" height="186" rx="16" stroke="#609de5" stroke-width="1.7" fill="url(#browser)"/>
+      <g transform="translate(157 159)" stroke="#a1d1ff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <rect x="-25" y="-19" width="50" height="38" rx="5"/>
+        <path d="M-25 -9H25M-18 -14H-17M-11 -14H-10M-16 0H-13M-6 0H15M-16 9H-13M-6 9H7"/>
+      </g>
+      <text x="157" y="221" font-size="25" font-weight="700">Browser UI</text>
+      <text x="157" y="253" font-size="20" fill="#c1dcf8">Edit device records</text>
+      <text x="157" y="279" font-size="20" fill="#c1dcf8">Export CSV or JSON</text>
+
+      <rect x="389" y="112" width="262" height="186" rx="16" stroke="#9188d3" stroke-width="1.6" fill="#282b4b"/>
+      <g transform="translate(520 159)" stroke="#c4b8ff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <rect x="-24" y="-20" width="48" height="16" rx="4"/><rect x="-24" y="4" width="48" height="16" rx="4"/>
+        <path d="M-15 -12H-5M-15 12H-5"/>
+        <circle cx="14" cy="-12" r="1.8" fill="#c4b8ff"/><circle cx="14" cy="12" r="1.8" fill="#c4b8ff"/>
+      </g>
+      <text x="520" y="221" font-size="25" font-weight="700">Python API</text>
+      <text x="520" y="253" font-size="20" fill="#d9d3ff">Match devices by MAC</text>
+      <text x="520" y="279" font-size="20" fill="#d9d3ff">Reject conflicting edits</text>
+
+      <rect x="758" y="112" width="250" height="186" rx="16" stroke="#39897b" stroke-width="1.6" fill="#103538"/>
+      <g transform="translate(883 159)" stroke="#7eeed3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M-17 -22H6L17 -11V22H-17ZM6 -22V-11H17"/>
+        <path d="M-5 -7C-12 -7 -5 3 -12 3C-5 3 -12 13 -5 13M5 -7C12 -7 5 3 12 3C5 3 12 13 5 13"/>
+      </g>
+      <text x="883" y="221" font-size="25" font-weight="700">Local JSON files</text>
+      <text x="883" y="253" font-size="20" fill="#abebdc">Inventory</text>
+      <text x="883" y="279" font-size="20" fill="#abebdc">History and profiles</text>
+
+      <g font-weight="700" font-size="18">
+        <text x="336" y="170" fill="#bcdcff">HTTP</text>
+        <text x="336" y="245" fill="#bcdcff">JSON</text>
+        <text x="704" y="170" fill="#8ef1d4">Write</text>
+        <text x="704" y="245" fill="#8ef1d4">Read</text>
+      </g>
+    </g>
+    <g fill="#91c5ff">
+      <path d="M282 184H369M389 218H302" stroke="#91c5ff" stroke-width="3"/>
+      <path d="M369 177L384 184L369 191ZM302 211L287 218L302 225Z"/>
+    </g>
+    <g fill="#65e8c5">
+      <path d="M651 184H738M758 218H671" stroke="#65e8c5" stroke-width="3"/>
+      <path d="M738 177L753 184L738 191ZM671 211L656 218L671 225Z"/>
+    </g>
+
+    <g transform="translate(55 372)" stroke="#a1d1ff" stroke-width="2.7" fill="none" stroke-linecap="round">
+      <rect x="-14" y="-5" width="28" height="21" rx="4"/>
+      <path d="M-9 -5V-10A9 9 0 0 1 9 -10V-5M0 3V8"/>
+    </g>
+    <text x="89" y="379" font-size="22" font-weight="700" fill="#c2dfff">Write under lock</text>
+    <path d="M292 350V392" stroke="#405878"/>
+    <g font-size="21" text-anchor="middle">
+      <text x="443" y="379" fill="#d8e8f8">Write temporary file</text>
+      <text x="665" y="379" font-family="Consolas, 'Liberation Mono', monospace" fill="#d8d1ff" font-weight="700">fsync</text>
+      <text x="898" y="379" fill="#8ef1d4">Atomic replacement</text>
+    </g>
+    <g fill="none" stroke="#839ebd" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M569 371H609L601 364M609 371L601 378M721 371H761L753 364M761 371L753 378"/>
+    </g>
+  </g>
+</svg>

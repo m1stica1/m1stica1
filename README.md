@@ -106,6 +106,25 @@ All **3 scenarios passed** locally and in [GitHub Actions](https://github.com/m1
 
 [Playbook and handler](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/deploy.yml#L19-L46) · [HTTP service](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/lab.py#L42-L81) · [Acceptance tests](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/acceptance.py#L48-L65)
 
+## System Administration
+
+### [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins)
+
+I built a local web app to track devices, owners and locations. Administrators can add a device by hand, review its history and export a filtered inventory as CSV or JSON. The browser communicates with a Python API over loopback.
+
+[![The browser exchanges JSON with a local Python API. The API checks for conflicting edits and saves each update by atomically replacing a JSON file.](https://raw.githubusercontent.com/m1stica1/m1stica1/main/assets/helper-sysadmins.svg)](https://github.com/m1stica1/m1stica1/blob/main/assets/helper-sysadmins.svg)
+
+| Test with synthetic data | Observed result |
+| --- | --- |
+| [Same MAC, new IP](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/test_inventory.py#L27-L38) | The printer kept its name, owner and notes in a single record across both observations. |
+| [Conflicting edits](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/test_api.py#L71-L78) | The API returned **HTTP 409** for a stale edit and preserved the newer owner. |
+| [Concurrent writes](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/test_storage.py#L91-L102) | Eight worker threads added **24 history entries**. Each appeared exactly once. |
+| [Simulated write failures](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/test_storage.py#L73-L84) | When `fsync` or `os.replace` failed, the original file stayed byte-for-byte unchanged. No temporary files remained. |
+
+All **40 Python tests passed** in each [GitHub Actions](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52559951856) configuration (Ubuntu with Python 3.10 and 3.14, Windows with Python 3.12). A separate [Chromium test](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52559951856/job/162624239362) confirmed that edits survived a page reload and both exports contained only the matching device.
+
+[Try the demo](https://github.com/m1stica1/Helper-for-SysAdmins#try-it-with-sample-data) · [Inventory logic](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/inventory.py) · [Browser test](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/browser.cjs#L38-L80)
+
 ## MLOps
 
 ### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
@@ -147,12 +166,6 @@ python restore-drill/drill.py --scenario mismatch
 ```
 
 </details>
-
-## More infrastructure projects
-
-| Project | What to look for |
-| --- | --- |
-| [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | A Python backend and browser UI for local network inventory. [Device updates](https://github.com/m1stica1/Helper-for-SysAdmins/blob/fe9e9430b992a1f037de0b5021ea0993c60b3eb6/app.py#L224-L263) preserve owner, location and notes across observations. |
 
 The labs are AI-assisted learning projects. Results are from local runs unless a GitHub Actions run is linked.
 
