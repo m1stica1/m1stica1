@@ -18,6 +18,22 @@ The service stays reachable while simulated **5xx errors climb from 1% to 10%** 
 
 [Docker acceptance run](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/evidence/docker.md) · [Dashboard](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/grafana/dashboards/checkout.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/prometheus/rules.yml) · [Check alert recovery](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/tests/observe.py)
 
+## Networking & NetDevOps
+
+### [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab)
+
+I built an eight-node network in Containerlab to test how two branches reach headquarters (HQ) during outages. FRRouting runs OSPF over three WireGuard tunnels and uses eBGP to choose between two providers. A Python script simulates outages and checks routes and HTTP responses.
+
+[![Network topology showing two providers at HQ and three WireGuard tunnels connecting HQ, West and East](https://raw.githubusercontent.com/m1stica1/enterprise-network-lab/c79928afe900f1e7b69cb448acadc52ce9942455/diagrams/topology.svg)](https://github.com/m1stica1/enterprise-network-lab/blob/c79928afe900f1e7b69cb448acadc52ce9942455/diagrams/topology.svg)
+
+| Simulated outage | Result in [GitHub Actions](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52125434706) |
+| --- | --- |
+| Direct link from West to HQ | OSPF rerouted traffic through East. The test confirmed the new path and an HTTP response in **3.846 s**. West lost 16 of 60 pings. |
+| Primary provider | In **0.743 s**, the test verified new HTTP connections from both branches through ISP 2 with the expected SNAT address `192.0.2.5`. |
+| Both providers | The external route disappeared. **Both branches still reached the HQ portal.** |
+
+[17 tests passed](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52125434706/job/162217422144) · [Failover script](https://github.com/m1stica1/enterprise-network-lab/blob/c79928afe900f1e7b69cb448acadc52ce9942455/scripts/drills.py) · [Ansible audit](https://github.com/m1stica1/enterprise-network-lab/tree/main/ansible#local-acceptance) · [Local test results](https://github.com/m1stica1/enterprise-network-lab/tree/main/evidence)
+
 ## MLOps
 
 ### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
@@ -69,7 +85,7 @@ python restore-drill/drill.py --scenario mismatch
 | [Release & Rollback](https://github.com/m1stica1/devops-release-lab) | The [HTTP integration test](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/tests/test_release.py#L44-L58) shows v2 still serving after v3 fails its health check, then an explicit rollback to v1. All 6 local tests passed. |
 | [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | A Python backend and browser UI for local network inventory. [Device updates](https://github.com/m1stica1/Helper-for-SysAdmins/blob/fe9e9430b992a1f037de0b5021ea0993c60b3eb6/app.py#L224-L263) preserve owner, location and notes across observations. |
 
-The labs are AI-assisted learning projects. Test results refer to local runs.
+The labs are AI-assisted learning projects. Results are from local runs unless a GitHub Actions run is linked.
 
 ## Tools I use
 
