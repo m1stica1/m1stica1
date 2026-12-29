@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="452" viewBox="0 0 1040 452" role="img" aria-labelledby="title description">
+  <title id="title">Local release workflow in DevOps Release Lab</title>
+  <desc id="description">A new manifest and a rollback both pass through a staged HTTP service. Only a healthy response with the expected version permits atomic replacement of active.json. A failed check leaves both manifests unchanged. The live service reads active.json for every request. GitHub Actions runs the six tests.</desc>
+  <defs>
+    <linearGradient id="canvas" x2="1" y2="1">
+      <stop stop-color="#10263e"/><stop offset="1" stop-color="#091322"/>
+    </linearGradient>
+    <linearGradient id="gate" x2=".8" y2="1">
+      <stop stop-color="#203d60"/><stop offset="1" stop-color="#152a46"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#91bdf4" opacity=".14"/>
+    </pattern>
+  </defs>
+
+  <rect width="1040" height="452" rx="20" fill="url(#canvas)"/>
+  <rect x="1" y="84" width="1038" height="300" fill="url(#grid)"/>
+  <path d="M0 83H1040M0 384H1040" stroke="#304660"/>
+  <g font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" fill="#f3f8ff">
+    <!-- The CI result describes the tests. The flow below runs on loopback. -->
+    <g transform="translate(53 42)">
+      <rect x="-24" y="-24" width="48" height="48" rx="13" fill="#28518b" stroke="#5b97db"/>
+      <g stroke="#c6e8ff" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M-9 -7V8M-9 5Q10 5 10 -7"/>
+        <circle cx="-9" cy="-11" r="3.7"/><circle cx="10" cy="-11" r="3.7"/><circle cx="-9" cy="12" r="3.7"/>
+      </g>
+    </g>
+    <text x="96" y="52" font-weight="700" font-size="31">Local release workflow</text>
+    <text x="827" y="49" font-size="21" fill="#c1d6ef" text-anchor="end">GitHub Actions</text>
+    <rect x="849" y="22" width="159" height="40" rx="20" fill="#113b3c" stroke="#337d75"/>
+    <path d="M867 42l6 6 12 -13" stroke="#6aedc8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="897" y="49" font-size="20" fill="#90f3d9" font-weight="700">6/6 tests</text>
+
+    <!-- A new candidate and the previous release use the same path. -->
+    <rect x="32" y="111" width="242" height="105" rx="15" fill="#142d47" stroke="#4a7197" stroke-width="1.5"/>
+    <g transform="translate(70 163)" stroke="#97cbff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+      <path d="M-14 -20H4L15 -9V20H-14ZM4 -20V-9H15M-7 0H7M-7 8H4"/>
+    </g>
+    <text x="104" y="157" font-size="24" font-weight="700">Candidate</text>
+    <text x="104" y="185" fill="#c3d9f3" font-size="19">New manifest</text>
+
+    <rect x="32" y="251" width="242" height="105" rx="15" fill="#242942" stroke="#7169a0" stroke-width="1.5"/>
+    <g transform="translate(70 303)" fill="none" stroke="#c6b6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-17 -12H3A15 15 0 1 1 -11 9M-9 -20L-17 -12L-9 -4"/>
+    </g>
+    <text x="104" y="297" font-size="24" font-weight="700">Rollback</text>
+    <text x="104" y="325" font-family="Consolas, 'Liberation Mono', monospace" fill="#d2c8ff" font-size="18">previous.json</text>
+
+    <g fill="none" stroke-width="3.3">
+      <path d="M274 163H297Q310 163 310 176V233H343" stroke="#89c3ff"/>
+      <path d="M274 303H297Q310 303 310 290V233" stroke="#c6b6ff"/>
+    </g>
+    <circle cx="310" cy="233" r="5" fill="#b3d8ff"/>
+    <path d="M342 226L356 233L342 240Z" fill="#89c3ff"/>
+
+    <rect x="360" y="139" width="258" height="188" rx="18" fill="url(#gate)" stroke="#609de5" stroke-width="1.7"/>
+    <g transform="translate(489 182)" stroke="#98d3ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <rect x="-29" y="-18" width="58" height="36" rx="6"/>
+      <path d="M-20 1H-10L-5 -9L2 10L8 -2L11 1H20M0 18V25M-12 25H12"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="489" y="239" font-size="24" font-weight="700">Staged service</text>
+      <text x="489" y="270" font-family="Consolas, 'Liberation Mono', monospace" font-size="21" fill="#a4d8ff">GET /healthz</text>
+      <text x="489" y="302" font-size="19" fill="#c9dbef">Check version and status</text>
+    </g>
+
+    <!-- The active file changes only on the success path. -->
+    <path d="M618 233H658V175Q658 163 670 163H697" stroke="#65e8c5" stroke-width="3.3" fill="none"/>
+    <path d="M658 233V291Q658 303 670 303H697" stroke="#ff9d8b" stroke-dasharray="8 6" stroke-width="3.3" fill="none"/>
+    <circle cx="658" cy="233" r="5" fill="#c9dbef"/>
+    <path d="M695 156L709 163L695 170Z" fill="#65e8c5"/>
+    <path d="M695 296L709 303L695 310Z" fill="#ff9d8b"/>
+
+    <rect x="712" y="111" width="296" height="105" rx="15" fill="#103538" stroke="#39897b" stroke-width="1.5"/>
+    <path d="M733 143l6 6 13 -14" stroke="#6aedc8" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="764" y="150" font-size="22" font-weight="700" fill="#8ef1d4">HTTP 200 + match</text>
+    <text x="732" y="178" font-size="19">Promote the candidate.</text>
+    <text x="732" y="201" font-size="19">Replace active.json atomically.</text>
+
+    <rect x="712" y="251" width="296" height="105" rx="15" fill="#3b2631" stroke="#9d535e" stroke-width="1.5"/>
+    <path d="M736 275l14 14M750 275l-14 14" stroke="#ffa08c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <text x="764" y="290" font-size="22" font-weight="700" fill="#ffb5a4">HTTP 503 or timeout</text>
+    <text x="732" y="318" font-size="19">Reject the candidate.</text>
+    <text x="732" y="341" font-size="19">Keep both files unchanged.</text>
+
+    <g transform="translate(51 418)" stroke="#7eeed3" stroke-width="2.6" fill="none" stroke-linejoin="round">
+      <rect x="-18" y="-15" width="36" height="12" rx="3"/><rect x="-18" y="3" width="36" height="12" rx="3"/>
+      <path d="M-12 -9H-6M-12 9H-6"/>
+    </g>
+    <text x="86" y="426" font-size="22" font-weight="700" fill="#8cefd7">Live service</text>
+    <path d="M237 403V433" stroke="#475f78"/>
+    <text x="260" y="426" font-size="21" fill="#d1e3f6">Reads <tspan font-family="Consolas, 'Liberation Mono', monospace" fill="#fff">active.json</tspan> on every request without restarting.</text>
+  </g>
+</svg>

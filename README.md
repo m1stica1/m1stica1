@@ -69,6 +69,25 @@ What happens when a new Pod starts but fails its readiness probe? I rolled out t
 
 [28 local tests passed](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/README.md#verify-without-kubernetes) · [Deployment and Service](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/manifests/workload.yaml) · [Rollout script](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/scripts/rollout.sh#L40-L65) · [Run log](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/evidence/2026-12-27-kind-run.md#sanitized-stdout-excerpt)
 
+## CI/CD
+
+### [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab)
+
+I built a Python tool that switches release manifests without restarting the HTTP service. It starts a temporary local server for each candidate and checks `/healthz`. The tool atomically replaces `active.json` only if the probe returns HTTP 200 with the expected version and healthy status.
+
+[![New releases and rollbacks use the same HTTP health check. A successful check updates the active manifest. A failed check leaves both manifests unchanged.](https://raw.githubusercontent.com/m1stica1/m1stica1/main/assets/devops-release.svg)](https://github.com/m1stica1/m1stica1/blob/main/assets/devops-release.svg)
+
+| Release scenario | Observed result |
+| --- | --- |
+| Promote v1 → v2 | The running service switched from v1 to v2 and returned **HTTP 200**. |
+| Reject unhealthy v3 | The candidate returned **HTTP 503**. The live service kept serving **v2**. Both manifest files stayed byte-for-byte unchanged. |
+| Retry v2 | Repeating the promotion preserved v1 as the rollback target. |
+| Roll back to v1 | `python release.py rollback` checked v1 through the same HTTP probe. The live service returned **HTTP 200** for v1. |
+
+All **6 tests passed** locally and in [GitHub Actions](https://github.com/m1stica1/devops-release-lab/actions/runs/51940363522/job/162069068440). The workflow exercises promotion and rollback in temporary directories.
+
+[Release logic](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/release.py#L52-L78) · [HTTP integration test](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/tests/test_release.py#L44-L58) · [GitHub Actions workflow](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/.github/workflows/ci.yml) · [GitLab CI configuration](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/.gitlab-ci.yml)
+
 ## MLOps
 
 ### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
@@ -116,7 +135,6 @@ python restore-drill/drill.py --scenario mismatch
 | Project | What to look for |
 | --- | --- |
 | [Ansible Configuration](https://github.com/m1stica1/ansible-config-lab) | A config change, an identical rerun and an invalid revision cause [exactly one reload](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/acceptance.py#L48-L65) across three scenarios. |
-| [Release & Rollback](https://github.com/m1stica1/devops-release-lab) | The [HTTP integration test](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/tests/test_release.py#L44-L58) shows v2 still serving after v3 fails its health check, then an explicit rollback to v1. All 6 local tests passed. |
 | [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | A Python backend and browser UI for local network inventory. [Device updates](https://github.com/m1stica1/Helper-for-SysAdmins/blob/fe9e9430b992a1f037de0b5021ea0993c60b3eb6/app.py#L224-L263) preserve owner, location and notes across observations. |
 
 The labs are AI-assisted learning projects. Results are from local runs unless a GitHub Actions run is linked.
