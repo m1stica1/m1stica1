@@ -1,24 +1,28 @@
 ![Nikita Chistyakov — DevOps, infrastructure and systems administration](https://raw.githubusercontent.com/m1stica1/m1stica1/main/assets/infrastructure.svg)
 
-I'm **Nikita**, a systems administrator with **3+ years in IT**. I manage Linux systems, troubleshoot networks and automate routine operations. My work includes GitLab CI/CD and Kubernetes configuration.
+I'm **Nikita**, a systems administrator with **3+ years in IT**. I manage Linux systems, troubleshoot networks and automate routine operations. I also configure GitLab CI/CD and Kubernetes.
 
 [Connect on LinkedIn](https://www.linkedin.com/in/nikita-chistyakov-devops/) · Open to relocation for **DevOps, infrastructure and Linux systems roles**.
 
-## Infrastructure and observability
+## Featured Projects
 
-### [Terraform Service Discovery](https://github.com/m1stica1/m1stica1/tree/main/terraform-discovery)
+| Project | What I verified in the lab |
+| --- | --- |
+| [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab) | CI verified HTTP access from both branches via the backup ISP in [**0.743 s**](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52125434706). |
+| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | When v3 failed its readiness probe, [**12/12 requests**](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/evidence/2026-12-27-kind-run.md#sanitized-stdout-excerpt) through the Service still reached v2. |
+| [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab) | A failed health check kept v2 live. [**All 6 tests passed**](https://github.com/m1stica1/devops-release-lab/actions/runs/51940363522/job/162069068440). |
+| [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab) | Applying the same configuration twice triggered [**one reload**](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516/job/162069090252). |
+| [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | [**40 tests passed**](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52559951856) on both Ubuntu and Windows. [Chromium](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52559951856/job/162624239362) verified filtered exports. |
+| [Terraform Infrastructure Lab](https://github.com/m1stica1/terraform-infrastructure-lab) | With one replica stopped, the other returned [**HTTP 200 for 20/20 requests**](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/drill.json). |
 
-A Terraform module turns a service catalog into Prometheus scrape targets. When a manual edit removes checkout, the next plan detects drift. Applying the plan restores the file byte for byte.
+[Architecture and tests](#architecture-and-tests) · [More labs](#more-labs) · [Tools I use](#tools-i-use)
 
-[Module](https://github.com/m1stica1/m1stica1/blob/main/terraform-discovery/modules/discovery/main.tf) · [Drift recovery](https://github.com/m1stica1/m1stica1/tree/main/terraform-discovery#drift-recovery) · [7 Terraform tests](https://github.com/m1stica1/m1stica1/blob/main/terraform-discovery/tests/catalog.tftest.hcl)
+## Architecture and tests
 
-### [Checkout Monitoring · Prometheus & Grafana](https://github.com/m1stica1/m1stica1/tree/main/prometheus-grafana)
+Expand a topic for diagrams, test results and code. I built these labs with AI assistance. Results are from local runs unless linked to GitHub Actions.
 
-The service stays reachable while simulated **5xx errors climb from 1% to 10%** and p95 latency rises from 100 ms to 1 s. The dashboard distinguishes this failure from a missing scrape target. Run it on its own or connect the Terraform catalog.
-
-[Docker acceptance run](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/evidence/docker.md) · [Dashboard](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/grafana/dashboards/checkout.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/prometheus/rules.yml) · [Check alert recovery](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/tests/observe.py)
-
-## Networking & NetDevOps
+<details>
+<summary><a name="networking--netdevops"></a><strong>Networking &amp; NetDevOps</strong> · Containerlab, FRRouting and WireGuard</summary>
 
 ### [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab)
 
@@ -34,25 +38,10 @@ I built an eight-node network in Containerlab to test how two branches reach hea
 
 [17 tests passed](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52125434706/job/162217422144) · [Failover script](https://github.com/m1stica1/enterprise-network-lab/blob/c79928afe900f1e7b69cb448acadc52ce9942455/scripts/drills.py) · [Ansible audit](https://github.com/m1stica1/enterprise-network-lab/tree/main/ansible#local-acceptance) · [Local test results](https://github.com/m1stica1/enterprise-network-lab/tree/main/evidence)
 
-## Infrastructure as Code
+</details>
 
-### [Terraform Infrastructure Lab](https://github.com/m1stica1/terraform-infrastructure-lab)
-
-I built two reusable Terraform modules to deploy an order service in **dev, stage and prod** on one Docker host. Each environment has its own state, networks and volumes. Ansible checks the Nginx configuration before reloading the proxy.
-
-[![Dev infrastructure on one Docker host. Nginx routes requests to two Python replicas that read from PostgreSQL on an internal network. Prometheus feeds Grafana and Alertmanager.](https://raw.githubusercontent.com/m1stica1/terraform-infrastructure-lab/9d78925a85bc6a6077861fc7c8a21ad158fcb942/diagrams/topology.svg)](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/diagrams/topology.svg)
-
-| Test | Observed result |
-| --- | --- |
-| Stop one replica | The remaining replica served **20 of 20 requests with HTTP 200**. Alertmanager reported the outage and recovery. |
-| Change a restart policy and delete a replica | Terraform corrected the policy in place and recreated only the missing replica. |
-| Scale 2 → 3 → 2 replicas | Terraform added and removed only the third replica. Nginx and PostgreSQL kept their container IDs. |
-| Restore a PostgreSQL order | The recovery script restored order `2` from backup and preserved order `9001`, which arrived after the backup. |
-| Check idempotence | The final Terraform plan showed **no changes**. A second Ansible run reported `changed=0`. |
-
-[Terraform modules](https://github.com/m1stica1/terraform-infrastructure-lab/tree/9d78925a85bc6a6077861fc7c8a21ad158fcb942/infra/modules) · [Local drill results](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/drill.json) · [Environment isolation](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/profiles.json) · [GitHub Actions](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52443478462)
-
-## Kubernetes
+<details>
+<summary><a name="kubernetes"></a><strong>Kubernetes</strong> · Readiness probes, Service routing and rollback</summary>
 
 ### [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab)
 
@@ -69,7 +58,10 @@ What happens when a new Pod starts but fails its readiness probe? I rolled out t
 
 [28 local tests passed](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/README.md#verify-without-kubernetes) · [Deployment and Service](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/manifests/workload.yaml) · [Rollout script](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/scripts/rollout.sh#L40-L65) · [Run log](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/evidence/2026-12-27-kind-run.md#sanitized-stdout-excerpt)
 
-## CI/CD
+</details>
+
+<details>
+<summary><a name="cicd"></a><strong>CI/CD</strong> · Release promotion and rollback with HTTP health checks</summary>
 
 ### [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab)
 
@@ -88,7 +80,10 @@ All **6 tests passed** locally and in [GitHub Actions](https://github.com/m1stic
 
 [Release logic](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/release.py#L52-L78) · [HTTP integration test](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/tests/test_release.py#L44-L58) · [GitHub Actions workflow](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/.github/workflows/ci.yml) · [GitLab CI configuration](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/.gitlab-ci.yml)
 
-## Configuration Management
+</details>
+
+<details>
+<summary><a name="configuration-management"></a><strong>Configuration Management</strong> · Ansible validation and idempotence</summary>
 
 ### [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab)
 
@@ -106,7 +101,10 @@ All **3 scenarios passed** locally and in [GitHub Actions](https://github.com/m1
 
 [Playbook and handler](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/deploy.yml#L19-L46) · [HTTP service](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/lab.py#L42-L81) · [Acceptance tests](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/acceptance.py#L48-L65)
 
-## System Administration
+</details>
+
+<details>
+<summary><a name="system-administration"></a><strong>System Administration</strong> · Python inventory API and atomic file updates</summary>
 
 ### [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins)
 
@@ -125,21 +123,50 @@ All **40 Python tests passed** in each [GitHub Actions](https://github.com/m1sti
 
 [Try the demo](https://github.com/m1stica1/Helper-for-SysAdmins#try-it-with-sample-data) · [Inventory logic](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/inventory.py) · [Browser test](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/browser.cjs#L38-L80)
 
-## MLOps
+</details>
 
-### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
+<details>
+<summary><a name="infrastructure-as-code"></a><strong>Infrastructure as Code</strong> · Terraform, Ansible and PostgreSQL recovery</summary>
 
-A Kubernetes Job trains two models on synthetic batch data and registers them in MLflow. Prometheus and Grafana track model readiness and FastAPI health. Adding the Pod name to Alertmanager’s grouping key cut Telegram notifications **from three to two** in a two-minute failure drill. Both v2 replicas kept serving throughout.
+### [Terraform Infrastructure Lab](https://github.com/m1stica1/terraform-infrastructure-lab)
 
-[Telegram retest](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/notifications.md#regression-test-for-a-replayed-resolution) · [Monitoring results](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/monitoring.md) · [Grafana dashboard](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/monitoring/batch.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/monitoring/rules.yml) · [MLflow registry](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/app/registry.py)
+I built two reusable Terraform modules to deploy an order service in **dev, stage and prod** on one Docker host. Each environment has its own state, networks and volumes. Ansible checks the Nginx configuration before reloading the proxy.
 
-### [Model Releases · n8n & MLOps](https://github.com/m1stica1/m1stica1/tree/main/n8n-mlops)
+[![Dev infrastructure on one Docker host. Nginx routes requests to two Python replicas that read from PostgreSQL on an internal network. Prometheus feeds Grafana and Alertmanager.](https://raw.githubusercontent.com/m1stica1/terraform-infrastructure-lab/9d78925a85bc6a6077861fc7c8a21ad158fcb942/diagrams/topology.svg)](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/diagrams/topology.svg)
 
-An n8n workflow compares service load forecasts on 192 held-out synthetic observations. It promotes a regression that reduces mean absolute error by **54.25%**, rejects a weaker model and verifies the active forecast. The final check rolls back to the baseline.
+| Test | Observed result |
+| --- | --- |
+| Stop one replica | The remaining replica served **20 of 20 requests with HTTP 200**. Alertmanager reported the outage and recovery. |
+| Change a restart policy and delete a replica | Terraform corrected the policy in place and recreated only the missing replica. |
+| Scale 2 → 3 → 2 replicas | Terraform added and removed only the third replica. Nginx and PostgreSQL kept their container IDs. |
+| Restore a PostgreSQL order | The recovery script restored order `2` from backup and preserved order `9001`, which arrived after the backup. |
+| Check idempotence | The final Terraform plan showed **no changes**. A second Ansible run reported `changed=0`. |
 
-[Workflow](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/workflow.json) · [Training code](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/service/model.py) · [Release decisions](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/evidence/release.json) · [Registry tests](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/tests/test_registry.py)
+[Terraform modules](https://github.com/m1stica1/terraform-infrastructure-lab/tree/9d78925a85bc6a6077861fc7c8a21ad158fcb942/infra/modules) · [Local drill results](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/drill.json) · [Environment isolation](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/profiles.json) · [GitHub Actions](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52443478462)
 
-## Reliability labs
+</details>
+
+## More labs
+
+<details>
+<summary><a name="infrastructure-and-observability"></a><strong>Infrastructure and observability</strong> · Terraform service discovery and Prometheus alerts</summary>
+
+### [Terraform Service Discovery](https://github.com/m1stica1/m1stica1/tree/main/terraform-discovery)
+
+A Terraform module turns a service catalog into Prometheus scrape targets. When a manual edit removes checkout, the next plan detects drift. Applying the plan restores the file byte for byte.
+
+[Module](https://github.com/m1stica1/m1stica1/blob/main/terraform-discovery/modules/discovery/main.tf) · [Drift recovery](https://github.com/m1stica1/m1stica1/tree/main/terraform-discovery#drift-recovery) · [7 Terraform tests](https://github.com/m1stica1/m1stica1/blob/main/terraform-discovery/tests/catalog.tftest.hcl)
+
+### [Checkout Monitoring · Prometheus & Grafana](https://github.com/m1stica1/m1stica1/tree/main/prometheus-grafana)
+
+The service stays reachable while simulated **5xx errors climb from 1% to 10%** and p95 latency rises from 100 ms to 1 s. The dashboard distinguishes this failure from a missing scrape target. Run it on its own or connect the Terraform catalog.
+
+[Docker acceptance run](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/evidence/docker.md) · [Dashboard](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/grafana/dashboards/checkout.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/prometheus/rules.yml) · [Check alert recovery](https://github.com/m1stica1/m1stica1/blob/main/prometheus-grafana/tests/observe.py)
+
+</details>
+
+<details>
+<summary><a name="reliability-labs"></a><strong>Reliability labs</strong> · SLO incident replay and SQLite recovery</summary>
 
 ### [SLO Incident Replay](https://github.com/m1stica1/m1stica1/tree/main/slo-replay)
 
@@ -167,12 +194,33 @@ python restore-drill/drill.py --scenario mismatch
 
 </details>
 
-The labs are AI-assisted learning projects. Results are from local runs unless a GitHub Actions run is linked.
+</details>
+
+<details>
+<summary><a name="mlops"></a><strong>MLOps</strong> · Model releases with MLflow, Kubernetes and n8n</summary>
+
+### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
+
+A Kubernetes Job trains two models on synthetic batch data and registers them in MLflow. Prometheus and Grafana track model readiness and FastAPI health. Adding the Pod name to Alertmanager’s grouping key cut Telegram notifications **from three to two** in a two-minute failure drill. Both v2 replicas kept serving throughout.
+
+[Telegram retest](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/notifications.md#regression-test-for-a-replayed-resolution) · [Monitoring results](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/evidence/monitoring.md) · [Grafana dashboard](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/monitoring/batch.json) · [Alert rules](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/monitoring/rules.yml) · [MLflow registry](https://github.com/m1stica1/m1stica1/blob/main/mlflow-k8s/app/registry.py)
+
+### [Model Releases · n8n & MLOps](https://github.com/m1stica1/m1stica1/tree/main/n8n-mlops)
+
+An n8n workflow compares service load forecasts on 192 held-out synthetic observations. It promotes a regression that reduces mean absolute error by **54.25%**, rejects a weaker model and verifies the active forecast. The final check rolls back to the baseline.
+
+[Workflow](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/workflow.json) · [Training code](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/service/model.py) · [Release decisions](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/evidence/release.json) · [Registry tests](https://github.com/m1stica1/m1stica1/blob/main/n8n-mlops/tests/test_registry.py)
+
+</details>
 
 ## Tools I use
 
-- **Systems and networking** · Ubuntu, Debian, Windows Server, Active Directory, SSH, DNS, VPN, VLANs, MikroTik
-- **Delivery and automation** · Git, GitLab CI/CD, Docker, Docker Compose, Kubernetes, Ansible, Python, Bash, REST APIs, n8n
+- **Systems** · Ubuntu, Debian, Windows Server, Active Directory
+- **Networking** · SSH, DNS, VPN, VLANs, MikroTik
+- **Automation** · Python, Bash, Ansible, REST APIs, n8n
+- **Delivery** · Git, GitLab CI/CD, Docker, Docker Compose, Kubernetes
 - **Operations** · Nginx, PostgreSQL, monitoring, alerting and incident troubleshooting
 
 In my labs I use **Terraform, Prometheus and Grafana** for service discovery and observability. I also work with **MLflow and FastAPI** to test model releases on Kubernetes and study DevSecOps.
+
+[Back to featured projects](#featured-projects) · [Connect on LinkedIn](https://www.linkedin.com/in/nikita-chistyakov-devops/)
