@@ -34,6 +34,24 @@ I built an eight-node network in Containerlab to test how two branches reach hea
 
 [17 tests passed](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52125434706/job/162217422144) · [Failover script](https://github.com/m1stica1/enterprise-network-lab/blob/c79928afe900f1e7b69cb448acadc52ce9942455/scripts/drills.py) · [Ansible audit](https://github.com/m1stica1/enterprise-network-lab/tree/main/ansible#local-acceptance) · [Local test results](https://github.com/m1stica1/enterprise-network-lab/tree/main/evidence)
 
+## Infrastructure as Code
+
+### [Terraform Infrastructure Lab](https://github.com/m1stica1/terraform-infrastructure-lab)
+
+I built two reusable Terraform modules to deploy an order service in **dev, stage and prod** on one Docker host. Each environment has its own state, networks and volumes. Ansible checks the Nginx configuration before reloading the proxy.
+
+[![Dev infrastructure on one Docker host. Nginx routes requests to two Python replicas that read from PostgreSQL on an internal network. Prometheus feeds Grafana and Alertmanager.](https://raw.githubusercontent.com/m1stica1/terraform-infrastructure-lab/9d78925a85bc6a6077861fc7c8a21ad158fcb942/diagrams/topology.svg)](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/diagrams/topology.svg)
+
+| Test | Observed result |
+| --- | --- |
+| Stop one replica | The remaining replica served **20 of 20 requests with HTTP 200**. Alertmanager reported the outage and recovery. |
+| Change a restart policy and delete a replica | Terraform corrected the policy in place and recreated only the missing replica. |
+| Scale 2 → 3 → 2 replicas | Terraform added and removed only the third replica. Nginx and PostgreSQL kept their container IDs. |
+| Restore a PostgreSQL order | The recovery script restored order `2` from backup and preserved order `9001`, which arrived after the backup. |
+| Check idempotence | The final Terraform plan showed **no changes**. A second Ansible run reported `changed=0`. |
+
+[Terraform modules](https://github.com/m1stica1/terraform-infrastructure-lab/tree/9d78925a85bc6a6077861fc7c8a21ad158fcb942/infra/modules) · [Local drill results](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/drill.json) · [Environment isolation](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/profiles.json) · [GitHub Actions](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52443478462)
+
 ## MLOps
 
 ### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
