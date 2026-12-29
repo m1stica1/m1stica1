@@ -88,6 +88,24 @@ All **6 tests passed** locally and in [GitHub Actions](https://github.com/m1stic
 
 [Release logic](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/release.py#L52-L78) · [HTTP integration test](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/tests/test_release.py#L44-L58) · [GitHub Actions workflow](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/.github/workflows/ci.yml) · [GitLab CI configuration](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/.gitlab-ci.yml)
 
+## Configuration Management
+
+### [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab)
+
+I wrote an Ansible playbook for a Python HTTP service that keeps its configuration in memory. The playbook validates the candidate before replacing `active.json`. Only a file change triggers `POST /reload`. The playbook then checks `GET /health` to confirm the service loaded the expected revision and message.
+
+[![Ansible validates the candidate and notifies the reload handler only when the file changes. The HTTP service reports its in-memory configuration through GET /health.](https://raw.githubusercontent.com/m1stica1/m1stica1/main/assets/ansible-config.svg)](https://github.com/m1stica1/m1stica1/blob/main/assets/ansible-config.svg)
+
+| Configuration change | Observed result |
+| --- | --- |
+| Upgrade v1 → v2 | Ansible reported `changed=2` for the file update and the handler. The service loaded v2. |
+| Apply v2 again | Ansible reported `changed=0`. The handler did not run again. |
+| Submit an invalid revision | Validation failed as expected. The active file stayed byte-for-byte unchanged and `/health` still returned v2. |
+
+All **3 scenarios passed** locally and in [GitHub Actions](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516/job/162069090252), with **exactly one configuration reload** per suite.
+
+[Playbook and handler](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/deploy.yml#L19-L46) · [HTTP service](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/lab.py#L42-L81) · [Acceptance tests](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/acceptance.py#L48-L65)
+
 ## MLOps
 
 ### [Batch Completion Time · MLflow, FastAPI & Kubernetes](https://github.com/m1stica1/m1stica1/tree/main/mlflow-k8s)
@@ -134,7 +152,6 @@ python restore-drill/drill.py --scenario mismatch
 
 | Project | What to look for |
 | --- | --- |
-| [Ansible Configuration](https://github.com/m1stica1/ansible-config-lab) | A config change, an identical rerun and an invalid revision cause [exactly one reload](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/acceptance.py#L48-L65) across three scenarios. |
 | [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | A Python backend and browser UI for local network inventory. [Device updates](https://github.com/m1stica1/Helper-for-SysAdmins/blob/fe9e9430b992a1f037de0b5021ea0993c60b3eb6/app.py#L224-L263) preserve owner, location and notes across observations. |
 
 The labs are AI-assisted learning projects. Results are from local runs unless a GitHub Actions run is linked.
