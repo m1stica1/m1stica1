@@ -1,0 +1,25 @@
+name: Publish a verified lab result
+description: Update this repository's CI snapshot and the marked README section.
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: main
+    - name: Read the last successful test run
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 -I "$GITHUB_ACTION_PATH/collect_results.py"
+    - name: Commit changed results
+      shell: bash
+      run: |
+        git add -- README.md .github/ci-results.json
+        if git diff --cached --quiet; then
+          echo "Results are already current."
+          exit 0
+        fi
+        git diff --cached --check
+        git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+          commit -m 'docs: refresh verified GitHub Actions results'
+        git push origin HEAD:main
