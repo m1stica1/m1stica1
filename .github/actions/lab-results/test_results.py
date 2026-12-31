@@ -46,6 +46,15 @@ class ResultTests(unittest.TestCase):
         self.assertNotIn("manually triggered", body)
         self.assertIn("all 28 tests", body)
         self.assertIn("separately in a local kind cluster", body)
+        data["metrics"].update(kind="0.33.0", kubectl="1.37.0", kubernetes="1.37.0", samples=12)
+        with self.assertRaises(ValueError):
+            validate(KUBE, data)
+        data["jobs"]["kind-rollout"] = 5678
+        live = lab_markdown.render(validate(KUBE, data))
+        self.assertIn("/actions/runs/120/job/5678", live)
+        self.assertIn("48/48 Service requests", live)
+        self.assertIn("HTTP 503", live)
+        self.assertNotIn("separately in a local kind cluster", live)
 
     @patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch")
     @patch.object(ci, "api")

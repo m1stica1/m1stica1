@@ -17,6 +17,10 @@ def summary(repo, m):
         return (f"**{m['tests']} tests passed.** Both branches reached the service "
                 f"via the backup ISP in **{m['bgp']:.3f} s**.")
     if repo == KUBE:
+        if "kind" in m:
+            total = 4 * m["samples"]
+            return (f"**{m['tests']} tests passed.** In kind, **{total}/{total} Service requests** "
+                    "returned the expected version across four rollout phases.")
         return (f"The Bash syntax check and **{m['tests']} tests** for HTTP responses, "
                 "manifests and rollout state passed.")
     if repo == RELEASE:
@@ -56,6 +60,14 @@ def details(repo, data, run):
             "dashboard queries before and after the outages."
         )
     if repo == KUBE:
+        if "kind" in m:
+            return (
+                f"The {job('unit-and-manifest', 'test job')} passed the Bash syntax check and "
+                f"**{m['tests']} tests**. The {job('kind-rollout', 'live kind job')} ran Kubernetes "
+                f"{m['kubernetes']}. When v3 returned **HTTP 503**, all {m['samples']} Service "
+                "requests in that phase still reached v2. The job verified rollback and cleanup. "
+                "The table below records a separate local run."
+            )
         return (
             f"The {job('unit-and-manifest', 'GitHub Actions job')} passed the Bash syntax check "
             f"and **{m['tests']} tests** with Python {m['python']}. It used loopback HTTP and "

@@ -11,18 +11,62 @@ def suite(n):
 
 UBUNTU = "Image: ubuntu-26.04\n"
 PYTHON = "Successfully set up CPython (3.12.7)\n"
+UNIT = (UBUNTU + PYTHON + "Successfully installed PyYAML-6.0.3\n"
+        "##[group]Run bash -n scripts/rollout.sh\n" + suite(32))
+KIND = """Lab versions: kind 0.33.0, kubectl 1.37.1, Kubernetes 1.37.0
+PASS: 12/12 Service requests served v1
+PASS: 12/12 Service requests served v2
+PASS: v3 rollout stalled; desired old replica availability preserved
+PASS: running v3 unready; v3 excluded from ready endpoints; ready v2 endpoints preserved
+PASS: direct v3 Pod /healthz returned HTTP 503 with unhealthy v3 payload
+PASS: 12/12 Service requests served v2
+deployment.apps/demo rolled back
+PASS: 12/12 Service requests served v2
+PASS: healthy image rollout, failed readiness gate, Service checks, explicit rollback
+PASS: kind cluster, temporary kubeconfig and lab image tags removed"""
+
+
+def timestamped(log):
+    return "\ufeff" + "".join("2026-03-04T06:07:08.1234567Z " + line + "\r\n"
+                               for line in log.splitlines())
 
 
 class MetricTests(unittest.TestCase):
     def test_kubernetes_runner_log(self):
-        log = (UBUNTU + PYTHON + "Successfully installed PyYAML-6.0.3\n"
-               "##[group]Run bash -n scripts/rollout.sh\n" + suite(32))
-        raw = "\ufeff" + "".join("2026-03-04T06:07:08.1234567Z " + line + "\r\n"
-                                 for line in log.splitlines())
-        self.assertEqual(m.collect(m.KUBE, {"unit-and-manifest": raw}),
-                         dict(tests=32, python="3.12.7", yaml="6.0.3", ubuntu="26.04"))
+        raw = KIND.replace("PASS: v3", 'error: deployment "demo" exceeded its progress deadline\nPASS: v3')
+        jobs = {"unit-and-manifest": timestamped(UNIT), "kind-rollout": timestamped(raw)}
+        old = dict(tests=32, python="3.12.7", yaml="6.0.3", ubuntu="26.04")
+        self.assertEqual(m.validate(m.KUBE, old), old)
+        self.assertEqual(m.collect(m.KUBE, jobs),
+                         dict(**old, kind="0.33.0", kubectl="1.37.1", kubernetes="1.37.0", samples=12))
         with self.assertRaises(ValueError):
-            m.collect(m.KUBE, {"unit-and-manifest": raw.replace("bash -n", "bash")})
+            m.validate(m.KUBE, dict(**old, samples=12))
+        with self.assertRaises(ValueError):
+            m.collect(m.KUBE, {"unit-and-manifest": UNIT})
+        with self.assertRaises(ValueError):
+            m.collect(m.KUBE, {**jobs, "unit-and-manifest": UNIT.replace("bash -n", "bash")})
+        with self.assertRaises(ValueError):
+            m.collect(m.KUBE, {"unit-and-manifest": UNIT + "\n" + KIND, "kind-rollout": ""})
+
+    def test_kind_requires_each_phase_in_order_through_cleanup(self):
+        lines = KIND.splitlines()
+        for i in range(len(lines)):
+            missing = lines[:i] + lines[i + 1:]
+            duplicate = lines[:i] + [lines[i]] + lines[i:]
+            swapped = lines.copy()
+            swapped[i - 1], swapped[i] = swapped[i], swapped[i - 1]
+            for other in (missing, duplicate, swapped):
+                with self.subTest(line=i), self.assertRaises(ValueError):
+                    m.collect(m.KUBE, {"unit-and-manifest": UNIT, "kind-rollout": "\n".join(other)})
+
+    def test_kind_requires_consistent_service_samples(self):
+        jobs = {"unit-and-manifest": UNIT, "kind-rollout": KIND.replace("12/12", "8/8")}
+        self.assertEqual(m.collect(m.KUBE, jobs)["samples"], 8)
+        for bad in (KIND.replace("12/12", "0/0"), KIND.replace("12/12", "11/12", 1),
+                    KIND.replace("served v2", "served v3", 1), KIND.replace("12/12", "24/24", 1),
+                    KIND.replace("503", "200"), KIND.replace("0.33.0", "latest")):
+            with self.subTest(log=bad), self.assertRaises(ValueError):
+                m.collect(m.KUBE, {**jobs, "kind-rollout": bad})
 
     def test_release_requires_one_clean_summary(self):
         log = (UBUNTU + "docker.io/library/python:3.13.4-slim\n"

@@ -8,7 +8,8 @@ def _runtime(data):
     runtime = f"{versions} ran on **Node.js 24**" if data["node24"] else f"The workflow used {versions}"
     warning = ("a Node.js 20 deprecation warning" if data["node20_warning"]
                else "no Node.js 20 deprecation warnings")
-    return f"{runtime}. The job log contained {warning}."
+    source = "The job logs" if len(data["jobs"]) > 1 else "The job log"
+    return f"{runtime}. {source} contained {warning}."
 
 
 def render(data: dict) -> str:
@@ -52,9 +53,25 @@ def render(data: dict) -> str:
         blocks.append(
             f"The {runner} passed `bash -n scripts/rollout.sh` and "
             f"**all {m['tests']} tests** with Python {m['python']} and PyYAML {m['yaml']}. "
-            "The tests use loopback HTTP and Kubernetes API fixtures. "
-            "The four rollout phases below ran separately in a local kind cluster."
+            "The tests use loopback HTTP and Kubernetes API fixtures."
         )
+        if "kind" in m:
+            samples = m["samples"]
+            total = 4 * samples
+            blocks.append(
+                f"The {job('kind-rollout', 'live rollout job')} ran Kubernetes {m['kubernetes']} "
+                f"with kind {m['kind']} and kubectl {m['kubectl']}. "
+                f"**{total}/{total} Service requests** returned the expected version "
+                f"({samples} per phase, in order v1 → v2 → v2 → v2)."
+            )
+            blocks.append(
+                "The running v3 Pod returned **HTTP 503** on `/healthz` and stayed out of "
+                "the ready endpoints. Both v2 replicas remained available. "
+                "After `ProgressDeadlineExceeded`, the script explicitly rolled back to v2 "
+                "and verified removal of the cluster, temporary kubeconfig and image tags."
+            )
+        else:
+            blocks.append("The four rollout phases below ran separately in a local kind cluster.")
     elif repo == "devops-release-lab":
         blocks.append(
             f"The {job('test', 'release job')} passed **all {m['tests']} tests** in "

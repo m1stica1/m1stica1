@@ -14,7 +14,8 @@ def samples():
     }
     values = {
         NETWORK: dict(tests=15, queries=5, alerts=4, sent=30, lost=2, gap=1.2, ospf=1.3, bgp=0.4),
-        KUBE: dict(tests=26, python="3.12.3", yaml="6.0.3", ubuntu="24.04"),
+        KUBE: dict(tests=26, python="3.12.3", yaml="6.0.3", ubuntu="24.04",
+                   kind="0.33.0", kubectl="1.37.0", kubernetes="1.37.0", samples=12),
         RELEASE: dict(tests=6, image="python:3.13.4-slim", ubuntu="24.04"),
         ANSIBLE: dict(scenarios=3, reloads=1, ansible="2.20.4", ubuntu="24.04"),
         HELPER: dict(tests=34, matrix=matrix, browser_os="Ubuntu 24.04"),
@@ -43,7 +44,8 @@ class ProfileTests(unittest.TestCase):
 
     def test_links_are_complete_and_repeatable(self):
         text = render(self.text, self.data)
-        self.assertIn("11 of 11 jobs passed", text)
+        self.assertIn("12 of 12 jobs passed", text)
+        self.assertIn("48/48 Service requests", text)
         self.assertEqual(text.count("![diagram](diagram.svg)"), 6)
         for repo, data in self.data.items():
             run = f"/{repo}/actions/runs/{data['run']}"
@@ -51,6 +53,17 @@ class ProfileTests(unittest.TestCase):
             for job in data["jobs"].values():
                 self.assertEqual(text.count(f"{run}/job/{job})"), 1)
         self.assertEqual(text, render(text, self.data))
+
+    def test_existing_kind_snapshot_stays_valid_until_first_live_run(self):
+        data = self.data[KUBE]
+        for field in ("kind", "kubectl", "kubernetes", "samples"):
+            del data["metrics"][field]
+        with self.assertRaises(ValueError):
+            render(self.text, self.data)
+        del data["jobs"]["kind-rollout"]
+        text = render(self.text, self.data)
+        self.assertIn("11 of 11 jobs passed", text)
+        self.assertNotIn("live kind job", text)
 
     def test_new_data_replaces_both_old_links_and_counts(self):
         initial = render(self.text, self.data)

@@ -32,11 +32,15 @@ def validate(repo, data):
     if date.fromisoformat(data["date"]).isoformat() != data["date"]:
         raise ValueError("Invalid date")
     jobs = data["jobs"]
-    if set(jobs) != set(metrics.JOBS[repo]) or len(set(jobs.values())) != len(jobs):
+    metrics.validate(repo, data["metrics"])
+    expected = set(metrics.JOBS[repo])
+    # Legacy snapshots predate the hosted cluster. New collections require both jobs.
+    if repo == KUBE and "kind" not in data["metrics"]:
+        expected = {"unit-and-manifest"}
+    if set(jobs) != expected or len(set(jobs.values())) != len(jobs):
         raise ValueError(f"{repo}: incomplete job matrix")
     if not all(positive(n) for n in [data["run"], data["number"], data["attempt"], *jobs.values()]):
         raise ValueError("Invalid GitHub IDs")
-    metrics.validate(repo, data["metrics"])
     if repo in (KUBE, RELEASE, ANSIBLE):
         names = {"checkout", "setup-python"} if repo == KUBE else {"checkout"}
         if set(data["actions"]) != names or not all(

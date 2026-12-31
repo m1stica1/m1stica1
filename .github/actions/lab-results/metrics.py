@@ -14,7 +14,7 @@ MATRIX = ("Python 3.10 on ubuntu-latest", "Python 3.14 on ubuntu-latest",
           "Python 3.12 on windows-latest")
 JOBS = {
     NETWORK: ("policy", "failover"),
-    KUBE: ("unit-and-manifest",),
+    KUBE: ("unit-and-manifest", "kind-rollout"),
     RELEASE: ("test",),
     ANSIBLE: ("acceptance",),
     HELPER: (*MATRIX, "Demo in Chromium"),
@@ -24,10 +24,11 @@ JOBS = {
 VERSION = r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,4}"
 UBUNTU = r"[0-9]{2}\.[0-9]{2}"
 IMAGE = rf"python:{VERSION}-slim"
+KUBE_UNIT = dict(tests=int, python=VERSION, yaml=VERSION, ubuntu=UBUNTU)
 SCHEMAS = {
     NETWORK: dict(tests=int, queries=int, alerts=int, sent=int, lost=int,
                   gap=float, ospf=float, bgp=float),
-    KUBE: dict(tests=int, python=VERSION, yaml=VERSION, ubuntu=UBUNTU),
+    KUBE: dict(**KUBE_UNIT, kind=VERSION, kubectl=VERSION, kubernetes=VERSION, samples=int),
     RELEASE: dict(tests=int, image=IMAGE, ubuntu=UBUNTU),
     ANSIBLE: dict(scenarios=int, reloads=int, ansible=VERSION, ubuntu=UBUNTU),
     HELPER: dict(tests=int, matrix=dict, browser_os=rf"Ubuntu {UBUNTU}"),
@@ -59,6 +60,9 @@ def validate(repo, metrics_dict):
     """Also check a saved snapshot before rendering it in the profile."""
     schema = SCHEMAS.get(repo) if isinstance(repo, str) else None
     data = metrics_dict
+    # Keep snapshots from before the live job readable during the transition.
+    if repo == KUBE and type(data) is dict and data.keys() == KUBE_UNIT.keys():
+        schema = KUBE_UNIT
     require(schema and type(data) is dict and data.keys() == schema.keys(), "Bad metric fields")
     for key, spec in schema.items():
         value = data[key]
@@ -131,6 +135,32 @@ def _network(policy, drill, report):
                 bgp=bgp["backup_verified_s"])
 
 
+def _kind(log):
+    kind, client, server = _one(
+        log, rf"Lab versions: kind ({VERSION}), kubectl ({VERSION}), Kubernetes ({VERSION})"
+    )
+    count = _one(log, r"PASS: ([1-9][0-9]*)/\1 Service requests served v1")
+    sample = f"PASS: {count}/{count} Service requests served "
+    # The same v2 response is required before, during and after the failed rollout.
+    expected = [
+        f"Lab versions: kind {kind}, kubectl {client}, Kubernetes {server}",
+        sample + "v1",
+        sample + "v2",
+        "PASS: v3 rollout stalled; desired old replica availability preserved",
+        "PASS: running v3 unready; v3 excluded from ready endpoints; ready v2 endpoints preserved",
+        "PASS: direct v3 Pod /healthz returned HTTP 503 with unhealthy v3 payload",
+        sample + "v2",
+        "deployment.apps/demo rolled back",
+        sample + "v2",
+        "PASS: healthy image rollout, failed readiness gate, Service checks, explicit rollback",
+        "PASS: kind cluster, temporary kubeconfig and lab image tags removed",
+    ]
+    evidence = [line for line in log.splitlines() if line in expected or
+                re.fullmatch(r"PASS: [0-9]+/[0-9]+ Service requests served v[0-9]+", line)]
+    require(evidence == expected, "Incomplete or inconsistent kind rollout evidence")
+    return dict(kind=kind, kubectl=client, kubernetes=server, samples=int(count))
+
+
 def _acceptance(log):
     _one(log, r"ansible-playbook --syntax-check deploy\.yml")
     recaps = re.findall(r"^localhost\s+: ok=\d+\s+changed=(\d+)\s+unreachable=0\s+failed=(\d+)\b",
@@ -181,7 +211,7 @@ def _terraform(checks, drill, report):
 
 
 def collect(repo, logs, report=None):
-    """Read logs keyed by job name and, for the two live labs, a decoded drill.json."""
+    """Read logs keyed by job name and, for network and Terraform, a decoded drill.json."""
     require(isinstance(repo, str) and repo in JOBS, "Unknown lab")
     require(type(logs) is dict and logs.keys() == set(JOBS[repo]), "Unexpected job set")
     clean = {name: _clean(log) for name, log in logs.items()}
@@ -192,7 +222,8 @@ def collect(repo, logs, report=None):
         elif repo == KUBE:
             _one(log, r"##\[group\]Run bash -n scripts/rollout\.sh")
             version = _one(log, rf"Successfully installed (?:\S+ )*PyYAML-({VERSION})(?: \S+)*")
-            data = dict(tests=_tests(log), python=_python(log), yaml=version, ubuntu=_ubuntu(log))
+            data = dict(tests=_tests(log), python=_python(log), yaml=version, ubuntu=_ubuntu(log),
+                        **_kind(clean["kind-rollout"]))
         elif repo == RELEASE:
             _one(log, r"test_complete_cli_release_journey \(.*\) \.\.\. ok")
             data = dict(tests=_tests(log), image=_one(log, rf"docker\.io/library/({IMAGE})"),
