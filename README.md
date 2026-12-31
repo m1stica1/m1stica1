@@ -6,20 +6,22 @@ I'm **Nikita**, a systems administrator with **3+ years in IT**. I manage Linux 
 
 ## Featured Projects
 
-| Project | What I verified in the lab |
-| --- | --- |
-| [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab) | CI verified HTTP access from both branches via the backup ISP in [**0.743 s**](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52125434706). |
-| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | When v3 failed its readiness probe, [**12/12 requests**](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/evidence/2026-12-27-kind-run.md#sanitized-stdout-excerpt) through the Service still reached v2. |
-| [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab) | A failed health check kept v2 live. [**All 6 tests passed**](https://github.com/m1stica1/devops-release-lab/actions/runs/51940363522/job/162069068440). |
-| [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab) | Applying the same configuration twice triggered [**one reload**](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516/job/162069090252). |
-| [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | [**40 tests passed**](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52559951856) on both Ubuntu and Windows. [Chromium](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52559951856/job/162624239362) verified filtered exports. |
-| [Terraform Infrastructure Lab](https://github.com/m1stica1/terraform-infrastructure-lab) | With one replica stopped, the other returned [**HTTP 200 for 20/20 requests**](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/drill.json). |
+**11 of 11 jobs passed** across six projects. The table links to the latest successful runs on `main` as of 31 December 2026 (UTC).
+
+| Project | Verified result | GitHub Actions |
+| --- | --- | --- |
+| [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab) | **17 tests passed.** CI confirmed HTTP access from both branches via the backup ISP in **0.727 s**. | [Run #2](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52821333375)<br>30 Dec |
+| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | The Bash syntax check and **28 tests** for HTTP responses, manifests and rollout state passed. | [Run #3](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52915004951)<br>31 Dec |
+| [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab) | **6 tests passed.** HTTP 503 blocked v3. Rollback restored v1. | [Run #4](https://github.com/m1stica1/devops-release-lab/actions/runs/52914922406)<br>31 Dec |
+| [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab) | **3 scenarios passed** with one reload. Reapplying v2 changed nothing. | [Run #4](https://github.com/m1stica1/ansible-config-lab/actions/runs/52914925179)<br>31 Dec |
+| [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | **40 tests passed** in each of three Python environments. Chromium verified filtered exports. | [Run #5](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52821655684)<br>30 Dec |
+| [Terraform Infrastructure Lab](https://github.com/m1stica1/terraform-infrastructure-lab) | With one replica offline, the other returned **HTTP 200 for 20/20 requests**. | [Run #2](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52821326132)<br>30 Dec |
 
 [Architecture and tests](#architecture-and-tests) · [More labs](#more-labs) · [Tools I use](#tools-i-use)
 
 ## Architecture and tests
 
-Expand a topic for diagrams, test results and code. I built these labs with AI assistance. Results are from local runs unless linked to GitHub Actions.
+Expand a topic to see the architecture, test logs and code. I built these labs with AI assistance.
 
 <details>
 <summary><a name="networking--netdevops"></a><strong>Networking &amp; NetDevOps</strong> · Containerlab, FRRouting and WireGuard</summary>
@@ -30,13 +32,15 @@ I built an eight-node network in Containerlab to test how two branches reach hea
 
 [![Network topology showing two providers at HQ and three WireGuard tunnels connecting HQ, West and East](https://raw.githubusercontent.com/m1stica1/enterprise-network-lab/c79928afe900f1e7b69cb448acadc52ce9942455/diagrams/topology.svg)](https://github.com/m1stica1/enterprise-network-lab/blob/c79928afe900f1e7b69cb448acadc52ce9942455/diagrams/topology.svg)
 
-| Simulated outage | Result in [GitHub Actions](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52125434706) |
+| Simulated outage | Result from the [GitHub Actions failover drill](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52821333375/job/163643225259) |
 | --- | --- |
-| Direct link from West to HQ | OSPF rerouted traffic through East. The test confirmed the new path and an HTTP response in **3.846 s**. West lost 16 of 60 pings. |
-| Primary provider | In **0.743 s**, the test verified new HTTP connections from both branches through ISP 2 with the expected SNAT address `192.0.2.5`. |
+| Direct link from West to HQ | OSPF rerouted traffic through East. The test confirmed the new path and an HTTP response in **3.834 s**. West lost 18 of 60 pings. The longest gap between replies was **3.952 s**. |
+| Primary provider | In **0.727 s**, the test verified new HTTP connections from both branches through ISP 2 with the expected SNAT address `192.0.2.5`. |
 | Both providers | The external route disappeared. **Both branches still reached the HQ portal.** |
 
-[17 tests passed](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52125434706/job/162217422144) · [Failover script](https://github.com/m1stica1/enterprise-network-lab/blob/c79928afe900f1e7b69cb448acadc52ce9942455/scripts/drills.py) · [Ansible audit](https://github.com/m1stica1/enterprise-network-lab/tree/main/ansible#local-acceptance) · [Local test results](https://github.com/m1stica1/enterprise-network-lab/tree/main/evidence)
+The [policy job](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52821333375/job/163507564144) passed **17 Python tests** and validated six alert rules. The live drill checked ten dashboard queries before and after the outages.
+
+[Full run](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52821333375) · [Failover script](https://github.com/m1stica1/enterprise-network-lab/blob/ebb8fdc842df914e63dc3e1e41af8fce50d6ff88/scripts/drills.py) · [Ansible audit](https://github.com/m1stica1/enterprise-network-lab/tree/main/ansible#local-acceptance) · [Local test results](https://github.com/m1stica1/enterprise-network-lab/tree/main/evidence)
 
 </details>
 
@@ -49,6 +53,8 @@ What happens when a new Pod starts but fails its readiness probe? I rolled out t
 
 [![The client reaches two ready v2 Pods through the Service. A separate direct request to the unready v3 Pod returns HTTP 503.](https://raw.githubusercontent.com/m1stica1/m1stica1/main/assets/kubernetes-rollout.svg)](https://github.com/m1stica1/m1stica1/blob/main/assets/kubernetes-rollout.svg)
 
+The [GitHub Actions job](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52915004951/job/163821284522) passed the Bash syntax check and **28 tests** with Python 3.12.16. It used loopback HTTP and simulated Kubernetes API responses. The table below shows a separate run in kind.
+
 | Rollout phase | Observed result in the [local kind cluster](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/evidence/2026-12-27-kind-run.md) |
 | --- | --- |
 | Deploy v1 | Both replicas became ready. **12/12** Service requests returned v1. |
@@ -56,7 +62,7 @@ What happens when a new Pod starts but fails its readiness probe? I rolled out t
 | Introduce unhealthy v3 | The running v3 Pod returned **HTTP 503** on `/healthz`. EndpointSlice data showed only the two v2 Pods were ready. **12/12** Service requests still returned v2. |
 | Roll back to v2 | After the rollout exceeded its progress deadline, the script ran `kubectl rollout undo` to restore the v2 image. **12/12** requests returned v2. |
 
-[28 local tests passed](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/README.md#verify-without-kubernetes) · [Deployment and Service](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/manifests/workload.yaml) · [Rollout script](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/scripts/rollout.sh#L40-L65) · [Run log](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/evidence/2026-12-27-kind-run.md#sanitized-stdout-excerpt)
+[Run the checks locally](https://github.com/m1stica1/kubernetes-rollout-lab/blob/ce00a47cd76af45cc38ebd8a0d1507211c3c1413/README.md#verify-without-kubernetes) · [Deployment and Service](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/manifests/workload.yaml) · [Rollout script](https://github.com/m1stica1/kubernetes-rollout-lab/blob/3c2e95b91dbcc6b288e190729a39ba1f73294833/scripts/rollout.sh#L40-L65) · [Local kind log](https://github.com/m1stica1/kubernetes-rollout-lab/blob/36273acfa8eef96488018652464befccf2568b30/evidence/2026-12-27-kind-run.md#sanitized-stdout-excerpt)
 
 </details>
 
@@ -76,9 +82,9 @@ I built a Python tool that switches release manifests without restarting the HTT
 | Retry v2 | Repeating the promotion preserved v1 as the rollback target. |
 | Roll back to v1 | `python release.py rollback` checked v1 through the same HTTP probe. The live service returned **HTTP 200** for v1. |
 
-All **6 tests passed** locally and in [GitHub Actions](https://github.com/m1stica1/devops-release-lab/actions/runs/51940363522/job/162069068440). The workflow exercises promotion and rollback in temporary directories.
+All **6 tests passed** locally and in the [GitHub Actions release job](https://github.com/m1stica1/devops-release-lab/actions/runs/52914922406/job/163821004416). The integration test kept one HTTP service running through promotion, rejection and rollback.
 
-[Release logic](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/release.py#L52-L78) · [HTTP integration test](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/tests/test_release.py#L44-L58) · [GitHub Actions workflow](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/.github/workflows/ci.yml) · [GitLab CI configuration](https://github.com/m1stica1/devops-release-lab/blob/f9a7da04702c3f192519a57f701c5dff36064430/.gitlab-ci.yml)
+[Release logic](https://github.com/m1stica1/devops-release-lab/blob/b001c11deee284a71d91490cdf8db416ec3303f2/release.py#L52-L78) · [HTTP integration test](https://github.com/m1stica1/devops-release-lab/blob/b001c11deee284a71d91490cdf8db416ec3303f2/tests/test_release.py#L44-L58) · [GitHub Actions workflow](https://github.com/m1stica1/devops-release-lab/blob/b001c11deee284a71d91490cdf8db416ec3303f2/.github/workflows/ci.yml) · [GitLab CI configuration](https://github.com/m1stica1/devops-release-lab/blob/b001c11deee284a71d91490cdf8db416ec3303f2/.gitlab-ci.yml)
 
 </details>
 
@@ -97,9 +103,9 @@ I wrote an Ansible playbook for a Python HTTP service that keeps its configurati
 | Apply v2 again | Ansible reported `changed=0`. The handler did not run again. |
 | Submit an invalid revision | Validation failed as expected. The active file stayed byte-for-byte unchanged and `/health` still returned v2. |
 
-All **3 scenarios passed** locally and in [GitHub Actions](https://github.com/m1stica1/ansible-config-lab/actions/runs/51940365516/job/162069090252), with **exactly one configuration reload** per suite.
+The [GitHub Actions acceptance job](https://github.com/m1stica1/ansible-config-lab/actions/runs/52914925179/job/163821013879) passed the syntax check and **all 3 scenarios** with ansible-core 2.20.12. Both CI and the local run recorded **one reload** per suite.
 
-[Playbook and handler](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/deploy.yml#L19-L46) · [HTTP service](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/lab.py#L42-L81) · [Acceptance tests](https://github.com/m1stica1/ansible-config-lab/blob/afa4d08b1c1ff3d52ab90defcf7c033c6d8feff7/tools/acceptance.py#L48-L65)
+[Playbook and handler](https://github.com/m1stica1/ansible-config-lab/blob/660c78558ec0bd2591be227e59b2906a7ff986b5/deploy.yml#L19-L46) · [HTTP service](https://github.com/m1stica1/ansible-config-lab/blob/660c78558ec0bd2591be227e59b2906a7ff986b5/tools/lab.py#L42-L81) · [Acceptance tests](https://github.com/m1stica1/ansible-config-lab/blob/660c78558ec0bd2591be227e59b2906a7ff986b5/tools/acceptance.py#L48-L65)
 
 </details>
 
@@ -114,14 +120,14 @@ I built a local web app to track devices, owners and locations. Administrators c
 
 | Test with synthetic data | Observed result |
 | --- | --- |
-| [Same MAC, new IP](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/test_inventory.py#L27-L38) | The printer kept its name, owner and notes in a single record across both observations. |
-| [Conflicting edits](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/test_api.py#L71-L78) | The API returned **HTTP 409** for a stale edit and preserved the newer owner. |
-| [Concurrent writes](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/test_storage.py#L91-L102) | Eight worker threads added **24 history entries**. Each appeared exactly once. |
-| [Simulated write failures](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/test_storage.py#L73-L84) | When `fsync` or `os.replace` failed, the original file stayed byte-for-byte unchanged. No temporary files remained. |
+| [Same MAC, new IP](https://github.com/m1stica1/Helper-for-SysAdmins/blob/284bf3f4ebba51c89544d899acfdff0c0109dba4/tests/test_inventory.py#L27-L38) | The printer kept its name, owner and notes in a single record across both observations. |
+| [Conflicting edits](https://github.com/m1stica1/Helper-for-SysAdmins/blob/284bf3f4ebba51c89544d899acfdff0c0109dba4/tests/test_api.py#L71-L78) | The API returned **HTTP 409** for a stale edit and preserved the newer owner. |
+| [Concurrent writes](https://github.com/m1stica1/Helper-for-SysAdmins/blob/284bf3f4ebba51c89544d899acfdff0c0109dba4/tests/test_storage.py#L91-L102) | Eight worker threads added **24 history entries**. Each appeared exactly once. |
+| [Simulated write failures](https://github.com/m1stica1/Helper-for-SysAdmins/blob/284bf3f4ebba51c89544d899acfdff0c0109dba4/tests/test_storage.py#L73-L84) | When `fsync` or `os.replace` failed, the original file stayed byte-for-byte unchanged. No temporary files remained. |
 
-All **40 Python tests passed** in each [GitHub Actions](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52559951856) configuration (Ubuntu with Python 3.10 and 3.14, Windows with Python 3.12). A separate [Chromium test](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52559951856/job/162624239362) confirmed that edits survived a page reload and both exports contained only the matching device.
+All **40 Python tests** passed on [Ubuntu with Python 3.10](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52821655684/job/163508663505), [Ubuntu with Python 3.14](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52821655684/job/163508663041) and [Windows with Python 3.12](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52821655684/job/163508663353). A separate [Chromium test](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52821655684/job/163508663642) confirmed that edits survived a page reload and both exports contained only the matching device.
 
-[Try the demo](https://github.com/m1stica1/Helper-for-SysAdmins#try-it-with-sample-data) · [Inventory logic](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/inventory.py) · [Browser test](https://github.com/m1stica1/Helper-for-SysAdmins/blob/65d2b919febc8527a16f0a11737a82392471f0f3/tests/browser.cjs#L38-L80)
+[Try the demo](https://github.com/m1stica1/Helper-for-SysAdmins#try-it-with-sample-data) · [Inventory logic](https://github.com/m1stica1/Helper-for-SysAdmins/blob/284bf3f4ebba51c89544d899acfdff0c0109dba4/inventory.py) · [Browser test](https://github.com/m1stica1/Helper-for-SysAdmins/blob/284bf3f4ebba51c89544d899acfdff0c0109dba4/tests/browser.cjs#L38-L80)
 
 </details>
 
@@ -134,6 +140,8 @@ I built two reusable Terraform modules to deploy an order service in **dev, stag
 
 [![Dev infrastructure on one Docker host. Nginx routes requests to two Python replicas that read from PostgreSQL on an internal network. Prometheus feeds Grafana and Alertmanager.](https://raw.githubusercontent.com/m1stica1/terraform-infrastructure-lab/9d78925a85bc6a6077861fc7c8a21ad158fcb942/diagrams/topology.svg)](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/diagrams/topology.svg)
 
+The [GitHub Actions validation job](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52821326132/job/163507541977) passed **7 Terraform tests**, **35 Checkov checks** and **5 Python tests**. The [recovery job](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52821326132/job/163643438740) deployed `dev`, ran the following checks and verified cleanup.
+
 | Test | Observed result |
 | --- | --- |
 | Stop one replica | The remaining replica served **20 of 20 requests with HTTP 200**. Alertmanager reported the outage and recovery. |
@@ -142,7 +150,7 @@ I built two reusable Terraform modules to deploy an order service in **dev, stag
 | Restore a PostgreSQL order | The recovery script restored order `2` from backup and preserved order `9001`, which arrived after the backup. |
 | Check idempotence | The final Terraform plan showed **no changes**. A second Ansible run reported `changed=0`. |
 
-[Terraform modules](https://github.com/m1stica1/terraform-infrastructure-lab/tree/9d78925a85bc6a6077861fc7c8a21ad158fcb942/infra/modules) · [Local drill results](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/drill.json) · [Environment isolation](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/profiles.json) · [GitHub Actions](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52443478462)
+[Terraform modules](https://github.com/m1stica1/terraform-infrastructure-lab/tree/9bf2305a3cfa8ba940dbab93f1aa48aa000e9c8f/infra/modules) · [Local drill results](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/drill.json) · [Local environment isolation test](https://github.com/m1stica1/terraform-infrastructure-lab/blob/9d78925a85bc6a6077861fc7c8a21ad158fcb942/evidence/profiles.json)
 
 </details>
 
@@ -218,7 +226,7 @@ An n8n workflow compares service load forecasts on 192 held-out synthetic observ
 - **Systems** · Ubuntu, Debian, Windows Server, Active Directory
 - **Networking** · SSH, DNS, VPN, VLANs, MikroTik
 - **Automation** · Python, Bash, Ansible, REST APIs, n8n
-- **Delivery** · Git, GitLab CI/CD, Docker, Docker Compose, Kubernetes
+- **Delivery** · Git, GitHub Actions, GitLab CI/CD, Docker, Docker Compose, Kubernetes
 - **Operations** · Nginx, PostgreSQL, monitoring, alerting and incident troubleshooting
 
 In my labs I use **Terraform, Prometheus and Grafana** for service discovery and observability. I also work with **MLflow and FastAPI** to test model releases on Kubernetes and study DevSecOps.
