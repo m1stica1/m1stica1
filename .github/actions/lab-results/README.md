@@ -19,9 +19,11 @@ Each pinned lab publishes its own results. The [profile workflow](../../workflow
 
 Kubernetes checks run on pushes to `main`, pull requests and manual dispatch. Pull request results stay on the PR. For new results, both `unit-and-manifest` and `kind-rollout` must succeed. The publisher checks the ordered evidence for the four sets of Service requests, the unhealthy Pod, rollback, continuous load and cleanup.
 
-The [continuous test](https://github.com/m1stica1/kubernetes-rollout-lab#continuous-load) targets **500 requests/s** and starts before v1 exists. The asynchronous client resolves the Service once and opens a fresh TCP connection for each request. The published rate and availability cover requests from the first valid v1 through the final rollback check. Cold-start attempts and the 48 spot checks have separate counts. The publisher checks the measured rate against the request count and duration.
+The [continuous test](https://github.com/m1stica1/kubernetes-rollout-lab#continuous-load) targets **1,000 requests/s** across two Pods at 500 requests/s each. Every request opens a new TCP connection. The trial starts before v1 exists and runs for up to 600 seconds. The published rate and availability cover requests from the first valid v1 across both clients through the final rollback check. Cold-start attempts and the 48 spot checks have separate counts.
 
-The `kind-rollout` artifact contains the request stream in `requests.jsonl`, the per-phase rates and response counts in `load.json`, and the rollout checks in `kind-results.txt`. The original local kind run remains separate.
+The publisher requires at least 950 requests/s (95% of the target) and checks the measured rate against the request count and duration. The snapshot keeps the existing units. `target_rps` stores the target, `actual_rps_x100` stores the measured rate in hundredths of a request per second, and `load_ms` stores the duration in milliseconds. Historical snapshots at 20, 100 and 500 requests/s remain readable.
+
+The `kind-rollout` artifact contains the Pod streams in `client.jsonl` and `client-b.jsonl`, the combined timeline in `requests.jsonl`, the per-phase rates and response counts in `load.json`, and the rollout checks in `kind-results.txt`. The original local kind run remains separate.
 
 The tables describe the latest successful test runs. A failed test leaves the previous result visible. An incomplete report, a broken marker or an unexpected job matrix stops publication. The existing snapshot can be reused after logs expire. A changed schema or parser may require a new test run.
 
