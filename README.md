@@ -8,16 +8,16 @@ I'm **Nikita**, a systems administrator with **3+ years in IT**. I manage Linux 
 
 <!-- ci:summary:start -->
 
-**11 of 11 jobs passed** across six projects. The table links to the latest successful runs on `main` as of 31 December 2026 (UTC).
+**11 of 11 jobs passed** across six projects. The table shows the latest successful test runs on `main` (UTC). [Updated hourly](https://github.com/m1stica1/m1stica1/actions/workflows/profile-results.yml).
 
 | Project | Verified result | GitHub Actions |
 | --- | --- | --- |
-| [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab) | **17 tests passed.** CI confirmed HTTP access from both branches via the backup ISP in **0.727 s**. | [Run #2](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52821333375)<br>30 Dec |
-| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | The Bash syntax check and **28 tests** for HTTP responses, manifests and rollout state passed. | [Run #3](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52915004951)<br>31 Dec |
-| [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab) | **6 tests passed.** HTTP 503 blocked v3. Rollback restored v1. | [Run #4](https://github.com/m1stica1/devops-release-lab/actions/runs/52914922406)<br>31 Dec |
-| [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab) | **3 scenarios passed** with one reload. Reapplying v2 changed nothing. | [Run #4](https://github.com/m1stica1/ansible-config-lab/actions/runs/52914925179)<br>31 Dec |
-| [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | **40 tests passed** in each of three Python environments. Chromium verified filtered exports. | [Run #5](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52821655684)<br>30 Dec |
-| [Terraform Infrastructure Lab](https://github.com/m1stica1/terraform-infrastructure-lab) | With one replica offline, the other returned **HTTP 200 for 20/20 requests**. | [Run #2](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52821326132)<br>30 Dec |
+| [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab) | **17 tests passed.** Both branches reached the service via the backup ISP in **0.690 s**. | [Run #3](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52918460776)<br>2026-12-31 |
+| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | The Bash syntax check and **28 tests** for HTTP responses, manifests and rollout state passed. | [Run #3](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52915004951)<br>2026-12-31 |
+| [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab) | **6 tests passed.** HTTP 503 blocked v3. Rollback restored v1. | [Run #5](https://github.com/m1stica1/devops-release-lab/actions/runs/52918305014)<br>2026-12-31 |
+| [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab) | **3 scenarios passed** with 1 reload. Reapplying v2 changed nothing. | [Run #5](https://github.com/m1stica1/ansible-config-lab/actions/runs/52918469615)<br>2026-12-31 |
+| [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | **40 tests passed** in each of 3 Python environments. Chromium verified filtered exports. | [Run #6](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52918473329)<br>2026-12-31 |
+| [Terraform Infrastructure Lab](https://github.com/m1stica1/terraform-infrastructure-lab) | With one replica offline, the other returned **HTTP 200 for 20/20 requests**. | [Run #3](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52918461493)<br>2026-12-31 |
 
 <!-- ci:summary:end -->
 
@@ -38,13 +38,13 @@ I built an eight-node network in Containerlab to test how two branches reach hea
 
 <!-- ci:enterprise-network-lab:start -->
 
-| Simulated outage | Result from the [GitHub Actions failover drill](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52821333375/job/163643225259) |
+| Simulated outage | Result from the [GitHub Actions failover drill](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52918460776/job/163832688938) |
 | --- | --- |
-| Direct link from West to HQ | OSPF rerouted traffic through East. The test confirmed the new path and an HTTP response in **3.834 s**. West lost 18 of 60 pings. The longest gap between replies was **3.952 s**. |
-| Primary provider | In **0.727 s**, the test verified new HTTP connections from both branches through ISP 2 with the expected SNAT address `192.0.2.5`. |
+| Direct link from West to HQ | OSPF rerouted traffic through East. The test confirmed the new path and an HTTP response in **3.763 s**. West lost 17 of 60 pings. The longest gap between replies was **3.746 s**. |
+| Primary provider | In **0.690 s**, the test verified new HTTP connections from both branches through ISP 2 with the expected SNAT address `192.0.2.5`. |
 | Both providers | The external route disappeared. **Both branches still reached the HQ portal.** |
 
-The [policy job](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52821333375/job/163507564144) passed **17 Python tests** and validated six alert rules. The live drill checked ten dashboard queries before and after the outages.
+The [policy job](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52918460776/job/163832590594) passed **17 Python tests** and validated 6 alert rules. The live drill checked 10 dashboard queries before and after the outages.
 
 <!-- ci:enterprise-network-lab:end -->
 
@@ -96,7 +96,7 @@ I built a Python tool that switches release manifests without restarting the HTT
 
 <!-- ci:devops-release-lab:start -->
 
-All **6 tests passed** in the [GitHub Actions release job](https://github.com/m1stica1/devops-release-lab/actions/runs/52914922406/job/163821004416). The integration test kept one HTTP service running through promotion, rejection and rollback.
+The [GitHub Actions release job](https://github.com/m1stica1/devops-release-lab/actions/runs/52918305014/job/163832078477) passed **all 6 tests**. The integration test kept one HTTP service running through promotion, rejection and rollback.
 
 <!-- ci:devops-release-lab:end -->
 
@@ -123,7 +123,7 @@ I wrote an Ansible playbook for a Python HTTP service that keeps its configurati
 
 <!-- ci:ansible-config-lab:start -->
 
-The [GitHub Actions acceptance job](https://github.com/m1stica1/ansible-config-lab/actions/runs/52914925179/job/163821013879) passed the syntax check and **all 3 scenarios** with ansible-core 2.20.12. CI recorded **one reload** per suite.
+The [GitHub Actions acceptance job](https://github.com/m1stica1/ansible-config-lab/actions/runs/52918469615/job/163832619978) passed the syntax check and **all 3 scenarios** with ansible-core 2.20.12. The suite recorded **1 reload**.
 
 <!-- ci:ansible-config-lab:end -->
 
@@ -151,7 +151,7 @@ I built a local web app to track devices, owners and locations. Administrators c
 
 <!-- ci:Helper-for-SysAdmins:start -->
 
-All **40 Python tests** passed on [Ubuntu with Python 3.10](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52821655684/job/163508663505), [Ubuntu with Python 3.14](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52821655684/job/163508663041) and [Windows with Python 3.12](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52821655684/job/163508663353). A separate [Chromium test](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52821655684/job/163508663642) confirmed that edits survived a page reload and both exports contained only the matching device.
+All **40 Python tests** passed on [Ubuntu 26.04 with Python 3.10.22](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52918473329/job/163832632315), [Windows Server 2025 with Python 3.12.10](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52918473329/job/163832632014) and [Ubuntu 26.04 with Python 3.14.11](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52918473329/job/163832632452). A separate [Chromium test](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52918473329/job/163832632398) confirmed that edits survived a page reload and both exports contained only the matching device.
 
 <!-- ci:Helper-for-SysAdmins:end -->
 
@@ -170,7 +170,7 @@ I built two reusable Terraform modules to deploy an order service in **dev, stag
 
 <!-- ci:terraform-infrastructure-lab:start -->
 
-The [GitHub Actions validation job](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52821326132/job/163507541977) passed **7 Terraform tests**, **35 Checkov checks** and **5 Python tests**. The [recovery job](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52821326132/job/163643438740) deployed `dev`, ran the following checks and verified cleanup.
+The [GitHub Actions validation job](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52918461493/job/163832591784) passed **7 Terraform tests**, **35 Checkov checks** and **5 Python tests**. The [recovery job](https://github.com/m1stica1/terraform-infrastructure-lab/actions/runs/52918461493/job/163832835763) deployed `dev`, ran the following checks and verified cleanup.
 
 | Test | Observed result |
 | --- | --- |
