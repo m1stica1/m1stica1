@@ -5,7 +5,7 @@ Each pinned lab publishes its own results. The [profile workflow](../../workflow
 | Repository | Test workflow | Evidence in addition to the job status |
 | --- | --- | --- |
 | [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab/actions/workflows/lab.yml) | Network lab | Policy tests, monitoring checks and the `failover-report` artifact |
-| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab/actions/workflows/checks.yml) | Kubernetes rollout checks | Bash and Python checks, a live kind cluster, Service samples, EndpointSlice readiness, rollback and cleanup |
+| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab/actions/workflows/checks.yml) | Kubernetes rollout checks | Bash and Python checks, continuous Service traffic in kind, EndpointSlice readiness, rollback and cleanup |
 | [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab/actions/workflows/ci.yml) | Local release lab CI | Test count, release journey and Python image |
 | [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab/actions/workflows/acceptance.yml) | Ansible acceptance | Three play recaps and the reload count |
 | [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins/actions/workflows/checks.yml) | Checks | Matching test counts in all three Python jobs and the Chromium check |
@@ -17,7 +17,9 @@ Each pinned lab publishes its own results. The [profile workflow](../../workflow
 2. The publisher writes `.github/ci-results.json` and the content between `<!-- ci:results:start -->` and `<!-- ci:results:end -->` in the same commit. The snapshot contains the tested SHA, run and job IDs, UTC date, tool versions where available and validated metrics. Raw logs and archives stay out of Git.
 3. The profile validates all six snapshots before updating the `summary` block and the six blocks named after the repositories. Run and job links are built from the repository names and numeric IDs. Keep diagrams, local results and other hand-written text outside the markers.
 
-Kubernetes checks run on pushes to `main`, pull requests and manual dispatch. Pull request results stay on the PR. For new results, both `unit-and-manifest` and `kind-rollout` must succeed. The publisher checks the ordered log entries for the four sets of Service requests, the unhealthy Pod, rollback and cleanup. The `kind-rollout` artifact contains a short copy of the observations for readers. The original local kind run remains separate.
+Kubernetes checks run on pushes to `main`, pull requests and manual dispatch. Pull request results stay on the PR. For new results, both `unit-and-manifest` and `kind-rollout` must succeed. The publisher checks the ordered evidence for the four sets of Service requests, the unhealthy Pod, rollback, continuous load and cleanup.
+
+The [continuous test](https://github.com/m1stica1/kubernetes-rollout-lab#continuous-load) starts before v1 exists. Its availability figures cover requests from the first valid v1 through the final rollback check. The initial cold attempts and the 48 spot checks have separate counts. The `kind-rollout` artifact contains `requests.jsonl`, the per-phase `load.json` report and `kind-results.txt`. The original local kind run remains separate.
 
 The tables describe the latest successful test runs. A failed test leaves the previous result visible. An incomplete report, a broken marker or an unexpected job matrix stops publication. The existing snapshot can be reused after logs expire. A changed schema or parser may require a new test run.
 
