@@ -8,7 +8,7 @@ import zipfile
 
 import collect_results as ci
 import lab_markdown
-from results import OWNER, RELEASE, block, update, validate
+from results import KUBE, OWNER, RELEASE, block, update, validate
 
 
 def run_info(**changes):
@@ -30,6 +30,23 @@ def sample():
 
 
 class ResultTests(unittest.TestCase):
+    def test_kubernetes_publishes_main_checks_only_and_keeps_kind_separate(self):
+        run = run_info(head_repository={"full_name": f"{OWNER}/{KUBE}"},
+                       path=".github/workflows/checks.yml")
+        for event in ("push", "workflow_dispatch"):
+            self.assertTrue(ci.eligible(KUBE, run | {"event": event}))
+        self.assertFalse(ci.eligible(KUBE, run | {"event": "pull_request"}))
+        self.assertFalse(ci.eligible(KUBE, run | {"head_branch": "feature"}))
+        data = sample() | dict(
+            repo=KUBE, workflow="checks.yml", jobs={"unit-and-manifest": 1234},
+            actions={"checkout": "7.0.1", "setup-python": "7.1.0"},
+            metrics=dict(tests=28, python="3.12.16", yaml="6.0.3", ubuntu="26.04"),
+        )
+        body = lab_markdown.render(validate(KUBE, data))
+        self.assertNotIn("manually triggered", body)
+        self.assertIn("all 28 tests", body)
+        self.assertIn("separately in a local kind cluster", body)
+
     @patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch")
     @patch.object(ci, "api")
     def test_select_latest_success_only_from_trusted_main(self, api):

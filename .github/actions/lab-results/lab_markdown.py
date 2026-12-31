@@ -50,7 +50,7 @@ def render(data: dict) -> str:
     elif repo == "kubernetes-rollout-lab":
         runner = job("unit-and-manifest", f"Ubuntu {m['ubuntu']} job")
         blocks.append(
-            f"The manually triggered {runner} passed `bash -n scripts/rollout.sh` and "
+            f"The {runner} passed `bash -n scripts/rollout.sh` and "
             f"**all {m['tests']} tests** with Python {m['python']} and PyYAML {m['yaml']}. "
             "The tests use loopback HTTP and Kubernetes API fixtures. "
             "The four rollout phases below ran separately in a local kind cluster."
