@@ -84,6 +84,14 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("targeted 100 requests per second", higher)
         self.assertNotIn("targeted 20", higher)
         self.assertEqual(render(higher, self.data), higher)
+        self.data[KUBE]["metrics"].update(load_requests=40499, cold_requests=1500,
+                                           target_rps=500, actual_rps_x100=49999)
+        peak = render(higher, self.data)
+        self.assertEqual(peak.count("499.99 requests/s"), 2)
+        self.assertEqual(peak.count("40499 requests"), 2)
+        self.assertIn("targeted 500 requests per second", peak)
+        self.assertNotIn("targeted 100", peak)
+        self.assertEqual(render(peak, self.data), peak)
 
     def test_new_data_replaces_both_old_links_and_counts(self):
         initial = render(self.text, self.data)

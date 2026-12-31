@@ -27,6 +27,7 @@ IMAGE = rf"python:{VERSION}-slim"
 KUBE_UNIT = dict(tests=int, python=VERSION, yaml=VERSION, ubuntu=UBUNTU)
 KUBE_KIND = dict(**KUBE_UNIT, kind=VERSION, kubectl=VERSION, kubernetes=VERSION, samples=int)
 KUBE_LOAD = dict(**KUBE_KIND, load_requests=int, load_ms=int, p95_ms=int, gap_ms=int, cold_requests=int)
+KUBE_TARGET_RPS = 500
 SCHEMAS = {
     NETWORK: dict(tests=int, queries=int, alerts=int, sent=int, lost=int,
                   gap=float, ospf=float, bgp=float),
@@ -89,7 +90,10 @@ def validate(repo, metrics_dict):
                 "Request count cannot cover the measured interval")
         if "target_rps" in data:
             rate = data["actual_rps_x100"]
-            require(data["target_rps"] == 100 and 9500 <= rate <= 10050, "Unexpected load rate")
+            # Saved 100 rps runs keep their original bounds. New logs must match the current target.
+            target = data["target_rps"]
+            require(target in (100, KUBE_TARGET_RPS) and target * 95 <= rate <= target * 100.5,
+                    "Unexpected load rate")
             # Duration rounds up to milliseconds, rate to the nearest hundredth.
             longest_us = data["load_ms"] * 1000
             shortest_us = longest_us - 999
@@ -155,7 +159,7 @@ def _network(policy, drill, report):
 
 def _load_metrics(line):
     match = re.fullmatch(
-        r"PASS: continuous load 100 rps, ([1-9][0-9]*)/\1 valid, 0 errors, "
+        rf"PASS: continuous load {KUBE_TARGET_RPS} rps, ([1-9][0-9]*)/\1 valid, 0 errors, "
         r"([0-9]+) ms, p95 ([0-9]+) ms, max gap ([0-9]+) ms, cold ([0-9]+)/([0-9]+), "
         r"actual ([1-9][0-9]{1,2})\.([0-9]{2}) rps", line
     )
@@ -163,7 +167,7 @@ def _load_metrics(line):
     requests, duration, p95, gap, cold, total, whole, fraction = map(int, match.groups())
     require(requests + cold == total, "Inconsistent continuous request count")
     return dict(load_requests=requests, load_ms=duration, p95_ms=p95, gap_ms=gap, cold_requests=cold,
-                target_rps=100, actual_rps_x100=whole * 100 + fraction)
+                target_rps=KUBE_TARGET_RPS, actual_rps_x100=whole * 100 + fraction)
 
 
 def _kind(log):
