@@ -19,7 +19,7 @@ Each pinned lab publishes its own results. The [profile workflow](../../workflow
 
 Kubernetes checks run on pushes to `main`, pull requests and manual dispatch. Pull request results stay on the PR. For new results, both `unit-and-manifest` and `kind-rollout` must succeed. The publisher checks the ordered evidence for the four sets of Service requests, the unhealthy Pod, rollback, continuous load and cleanup.
 
-The [continuous test](https://github.com/m1stica1/kubernetes-rollout-lab#continuous-load) targets **100 requests/s** and starts before v1 exists. The published rate and availability cover requests from the first valid v1 through the final rollback check. Cold-start attempts and the 48 spot checks have separate counts. The publisher checks the measured rate against the request count and duration.
+The [continuous test](https://github.com/m1stica1/kubernetes-rollout-lab#continuous-load) targets **500 requests/s** and starts before v1 exists. The asynchronous client resolves the Service once and opens a fresh TCP connection for each request. The published rate and availability cover requests from the first valid v1 through the final rollback check. Cold-start attempts and the 48 spot checks have separate counts. The publisher checks the measured rate against the request count and duration.
 
 The `kind-rollout` artifact contains the request stream in `requests.jsonl`, the per-phase rates and response counts in `load.json`, and the rollout checks in `kind-results.txt`. The original local kind run remains separate.
 
