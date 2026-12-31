@@ -13,7 +13,7 @@ I'm **Nikita**, a systems administrator with **3+ years in IT**. I manage Linux 
 | Project | Verified result | GitHub Actions |
 | --- | --- | --- |
 | [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab) | **17 tests passed.** Both branches reached the service via the backup ISP in **0.690 s**. | [Run #3](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52918460776)<br>2026-12-31 |
-| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | The Bash syntax check and **28 tests** for HTTP responses, manifests and rollout state passed. | [Run #3](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52915004951)<br>2026-12-31 |
+| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | The Bash syntax check and **28 tests** for HTTP responses, manifests and rollout state passed. | [Run #5](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52920184690)<br>2026-12-31 |
 | [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab) | **6 tests passed.** HTTP 503 blocked v3. Rollback restored v1. | [Run #5](https://github.com/m1stica1/devops-release-lab/actions/runs/52918305014)<br>2026-12-31 |
 | [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab) | **3 scenarios passed** with 1 reload. Reapplying v2 changed nothing. | [Run #5](https://github.com/m1stica1/ansible-config-lab/actions/runs/52918469615)<br>2026-12-31 |
 | [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | **40 tests passed** in each of 3 Python environments. Chromium verified filtered exports. | [Run #6](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52918473329)<br>2026-12-31 |
@@ -63,7 +63,7 @@ What happens when a new Pod starts but fails its readiness probe? I rolled out t
 
 <!-- ci:kubernetes-rollout-lab:start -->
 
-The [GitHub Actions job](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52915004951/job/163821284522) passed the Bash syntax check and **28 tests** with Python 3.12.16. It used loopback HTTP and simulated Kubernetes API responses. The table below shows a separate run in kind.
+The [GitHub Actions job](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52920184690/job/163838134060) passed the Bash syntax check and **28 tests** with Python 3.12.16. It used loopback HTTP and simulated Kubernetes API responses. The table below shows a separate run in kind.
 
 <!-- ci:kubernetes-rollout-lab:end -->
 
