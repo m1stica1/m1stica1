@@ -17,6 +17,9 @@ def summary(repo, m):
         return (f"**{m['tests']} tests passed.** Both branches reached the service "
                 f"via the backup ISP in **{m['bgp']:.3f} s**.")
     if repo == KUBE:
+        if "load_requests" in m:
+            return (f"**{m['tests']} tests passed.** The Service handled **{m['load_requests']} "
+                    "requests with 0 errors** from the first valid v1 response through rollback.")
         if "kind" in m:
             total = 4 * m["samples"]
             return (f"**{m['tests']} tests passed.** In kind, **{total}/{total} Service requests** "
@@ -60,6 +63,20 @@ def details(repo, data, run):
             "dashboard queries before and after the outages."
         )
     if repo == KUBE:
+        if "load_requests" in m:
+            total = 4 * m["samples"]
+            return (
+                f"The {job('unit-and-manifest', 'test job')} passed the Bash syntax check and "
+                f"**{m['tests']} tests**. The {job('kind-rollout', 'live kind job')} verified "
+                f"**{total}/{total} Service requests** across four phases on Kubernetes "
+                f"{m['kubernetes']}. When v3 returned **HTTP 503**, the Service kept routing to v2.\n\n"
+                f"The continuous test targeted 20 requests per second. It counted "
+                f"{m['cold_requests']} cold-start attempts separately. From the first valid v1 "
+                f"response through rollback, **{m['load_requests']} requests** completed in "
+                f"{m['load_ms'] / 1000:.3f} s with **0 errors** and **{m['p95_ms']} ms p95 latency**. "
+                f"The longest gap between request starts across the run was {m['gap_ms']} ms. "
+                "The table below records a separate local run."
+            )
         if "kind" in m:
             return (
                 f"The {job('unit-and-manifest', 'test job')} passed the Bash syntax check and "

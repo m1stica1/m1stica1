@@ -64,6 +64,15 @@ def render(data: dict) -> str:
                 f"**{total}/{total} Service requests** returned the expected version "
                 f"({samples} per phase, in order v1 → v2 → v2 → v2)."
             )
+            if "load_requests" in m:
+                blocks.append(
+                    "The continuous test targeted 20 requests per second and counted "
+                    f"{m['cold_requests']} cold-start attempts separately. From the first valid "
+                    f"v1 response through rollback, **{m['load_requests']} requests completed with "
+                    f"0 errors** in {m['load_ms'] / 1000:.3f} s. The p95 latency was "
+                    f"**{m['p95_ms']} ms**. The longest gap between request starts across the run "
+                    f"was {m['gap_ms']} ms."
+                )
             blocks.append(
                 "The running v3 Pod returned **HTTP 503** on `/healthz` and stayed out of "
                 "the ready endpoints. Both v2 replicas remained available. "

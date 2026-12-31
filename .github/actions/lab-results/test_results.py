@@ -55,6 +55,13 @@ class ResultTests(unittest.TestCase):
         self.assertIn("48/48 Service requests", live)
         self.assertIn("HTTP 503", live)
         self.assertNotIn("separately in a local kind cluster", live)
+        self.assertNotIn("cold-start", live.lower())
+        data["metrics"].update(load_requests=1620, load_ms=81000, p95_ms=7,
+                               gap_ms=70, cold_requests=30)
+        loaded = lab_markdown.render(validate(KUBE, data))
+        for detail in ("48/48 Service requests", "1620 requests", "first valid v1 response",
+                       "0 errors", "81.000 s", "7 ms", "70 ms", "30 cold-start attempts"):
+            self.assertIn(detail, loaded)
 
     @patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch")
     @patch.object(ci, "api")

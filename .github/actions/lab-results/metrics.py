@@ -25,10 +25,11 @@ VERSION = r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,4}"
 UBUNTU = r"[0-9]{2}\.[0-9]{2}"
 IMAGE = rf"python:{VERSION}-slim"
 KUBE_UNIT = dict(tests=int, python=VERSION, yaml=VERSION, ubuntu=UBUNTU)
+KUBE_KIND = dict(**KUBE_UNIT, kind=VERSION, kubectl=VERSION, kubernetes=VERSION, samples=int)
 SCHEMAS = {
     NETWORK: dict(tests=int, queries=int, alerts=int, sent=int, lost=int,
                   gap=float, ospf=float, bgp=float),
-    KUBE: dict(**KUBE_UNIT, kind=VERSION, kubectl=VERSION, kubernetes=VERSION, samples=int),
+    KUBE: dict(**KUBE_KIND, load_requests=int, load_ms=int, p95_ms=int, gap_ms=int, cold_requests=int),
     RELEASE: dict(tests=int, image=IMAGE, ubuntu=UBUNTU),
     ANSIBLE: dict(scenarios=int, reloads=int, ansible=VERSION, ubuntu=UBUNTU),
     HELPER: dict(tests=int, matrix=dict, browser_os=rf"Ubuntu {UBUNTU}"),
@@ -60,14 +61,17 @@ def validate(repo, metrics_dict):
     """Also check a saved snapshot before rendering it in the profile."""
     schema = SCHEMAS.get(repo) if isinstance(repo, str) else None
     data = metrics_dict
-    # Keep snapshots from before the live job readable during the transition.
-    if repo == KUBE and type(data) is dict and data.keys() == KUBE_UNIT.keys():
-        schema = KUBE_UNIT
+    # Keep snapshots from before the live job and continuous load test readable.
+    if repo == KUBE and type(data) is dict:
+        for legacy in (KUBE_UNIT, KUBE_KIND):
+            if data.keys() == legacy.keys():
+                schema = legacy
     require(schema and type(data) is dict and data.keys() == schema.keys(), "Bad metric fields")
     for key, spec in schema.items():
         value = data[key]
         if spec is int:
-            valid = type(value) is int and (0 if key == "lost" else 1) <= value < 10**9
+            minimum = 0 if key in ("lost", "cold_requests") else 1
+            valid = type(value) is int and minimum <= value < 10**9
         elif spec is float:
             valid = type(value) is float and math.isfinite(value) and 0 <= value < 86400
         elif spec is dict:
@@ -78,6 +82,10 @@ def validate(repo, metrics_dict):
         require(valid, f"Bad metric: {key}")
     if repo == NETWORK:
         require(data["lost"] < data["sent"], "No ping replies")
+    elif repo == KUBE and "load_requests" in data:
+        require(data["gap_ms"] <= 250, "Continuous load gap exceeded 250 ms")
+        require(data["load_ms"] <= data["gap_ms"] * data["load_requests"],
+                "Request count cannot cover the measured interval")
     elif repo == ANSIBLE:
         require(data["scenarios"] == 3 and data["reloads"] == 1, "Unexpected acceptance result")
     elif repo == TERRAFORM:
@@ -135,11 +143,23 @@ def _network(policy, drill, report):
                 bgp=bgp["backup_verified_s"])
 
 
+def _load_metrics(line):
+    match = re.fullmatch(
+        r"PASS: continuous load 20 rps, ([1-9][0-9]*)/\1 valid, 0 errors, "
+        r"([0-9]+) ms, p95 ([0-9]+) ms, max gap ([0-9]+) ms, cold ([0-9]+)/([0-9]+)", line
+    )
+    require(match, "Missing or invalid continuous load result")
+    requests, duration, p95, gap, cold, total = map(int, match.groups())
+    require(requests + cold == total, "Inconsistent continuous request count")
+    return dict(load_requests=requests, load_ms=duration, p95_ms=p95, gap_ms=gap, cold_requests=cold)
+
+
 def _kind(log):
     kind, client, server = _one(
         log, rf"Lab versions: kind ({VERSION}), kubectl ({VERSION}), Kubernetes ({VERSION})"
     )
     count = _one(log, r"PASS: ([1-9][0-9]*)/\1 Service requests served v1")
+    load = _one(log, r"PASS: continuous load .*")
     sample = f"PASS: {count}/{count} Service requests served "
     # The same v2 response is required before, during and after the failed rollout.
     expected = [
@@ -152,13 +172,14 @@ def _kind(log):
         sample + "v2",
         "deployment.apps/demo rolled back",
         sample + "v2",
+        load,
         "PASS: healthy image rollout, failed readiness gate, Service checks, explicit rollback",
         "PASS: kind cluster, temporary kubeconfig and lab image tags removed",
     ]
     evidence = [line for line in log.splitlines() if line in expected or
                 re.fullmatch(r"PASS: [0-9]+/[0-9]+ Service requests served v[0-9]+", line)]
     require(evidence == expected, "Incomplete or inconsistent kind rollout evidence")
-    return dict(kind=kind, kubectl=client, kubernetes=server, samples=int(count))
+    return dict(kind=kind, kubectl=client, kubernetes=server, samples=int(count), **_load_metrics(load))
 
 
 def _acceptance(log):

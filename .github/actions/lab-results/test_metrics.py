@@ -22,6 +22,7 @@ PASS: direct v3 Pod /healthz returned HTTP 503 with unhealthy v3 payload
 PASS: 12/12 Service requests served v2
 deployment.apps/demo rolled back
 PASS: 12/12 Service requests served v2
+PASS: continuous load 20 rps, 1620/1620 valid, 0 errors, 81000 ms, p95 7 ms, max gap 70 ms, cold 30/1650
 PASS: healthy image rollout, failed readiness gate, Service checks, explicit rollback
 PASS: kind cluster, temporary kubeconfig and lab image tags removed"""
 
@@ -37,8 +38,11 @@ class MetricTests(unittest.TestCase):
         jobs = {"unit-and-manifest": timestamped(UNIT), "kind-rollout": timestamped(raw)}
         old = dict(tests=32, python="3.12.7", yaml="6.0.3", ubuntu="26.04")
         self.assertEqual(m.validate(m.KUBE, old), old)
+        live = dict(**old, kind="0.33.0", kubectl="1.37.1", kubernetes="1.37.0", samples=12)
+        self.assertEqual(m.validate(m.KUBE, live), live)
         self.assertEqual(m.collect(m.KUBE, jobs),
-                         dict(**old, kind="0.33.0", kubectl="1.37.1", kubernetes="1.37.0", samples=12))
+                         dict(**live, load_requests=1620, load_ms=81000, p95_ms=7, gap_ms=70,
+                              cold_requests=30))
         with self.assertRaises(ValueError):
             m.validate(m.KUBE, dict(**old, samples=12))
         with self.assertRaises(ValueError):
@@ -67,6 +71,24 @@ class MetricTests(unittest.TestCase):
                     KIND.replace("503", "200"), KIND.replace("0.33.0", "latest")):
             with self.subTest(log=bad), self.assertRaises(ValueError):
                 m.collect(m.KUBE, {**jobs, "kind-rollout": bad})
+
+    def test_kind_load_counts_cold_start_separately_and_rejects_bad_evidence(self):
+        jobs = {"unit-and-manifest": UNIT, "kind-rollout": KIND.replace("30/1650", "0/1620")}
+        metrics = m.collect(m.KUBE, jobs)
+        self.assertEqual(metrics["cold_requests"], 0)
+        for before, after in (("20 rps", "2 rps"), ("1620/1620", "1619/1620"),
+                              ("0 errors", "1 errors"), ("30/1650", "30/1651"),
+                              ("p95 7", "p95 0"), ("gap 70", "gap 251"),
+                              ("81000 ms", "0 ms"), ("gap 70", "gap 1")):
+            with self.subTest(change=after), self.assertRaises(ValueError):
+                m.collect(m.KUBE, {**jobs, "kind-rollout": KIND.replace(before, after)})
+        for bad in ({"load_requests": True}, {"cold_requests": -1}, {"gap_ms": 251},
+                    {"load_ms": 0}, {"p95_ms": "7"}):
+            with self.subTest(change=bad), self.assertRaises(ValueError):
+                m.validate(m.KUBE, {**metrics, **bad})
+        del metrics["p95_ms"]
+        with self.assertRaises(ValueError):
+            m.validate(m.KUBE, metrics)
 
     def test_release_requires_one_clean_summary(self):
         log = (UBUNTU + "docker.io/library/python:3.13.4-slim\n"

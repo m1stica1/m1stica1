@@ -65,6 +65,18 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("11 of 11 jobs passed", text)
         self.assertNotIn("live kind job", text)
 
+    def test_continuous_load_is_separate_from_checkpoint_samples(self):
+        legacy = render(self.text, self.data)
+        self.assertNotIn("continuous test", legacy)
+        self.data[KUBE]["metrics"].update(load_requests=1620, load_ms=81000, p95_ms=7,
+                                           gap_ms=70, cold_requests=30)
+        text = render(legacy, self.data)
+        for detail in ("48/48 Service requests", "1620 requests", "30 cold-start attempts",
+                       "first valid v1 response", "7 ms p95", "70 ms", "0 errors", "81.000 s"):
+            self.assertIn(detail, text)
+        self.assertEqual(text.count("/kubernetes-rollout-lab/actions/runs/2/job/"), 2)
+        self.assertEqual(render(text, self.data), text)
+
     def test_new_data_replaces_both_old_links_and_counts(self):
         initial = render(self.text, self.data)
         changed = deepcopy(self.data)
