@@ -77,29 +77,21 @@ class ProfileTests(unittest.TestCase):
             self.assertIn(detail, text)
         self.assertEqual(text.count("/kubernetes-rollout-lab/actions/runs/2/job/"), 2)
         self.assertEqual(render(text, self.data), text)
-        self.data[KUBE]["metrics"].update(load_requests=8099, target_rps=100, actual_rps_x100=9999)
-        higher = render(text, self.data)
-        self.assertEqual(higher.count("99.99 requests/s"), 2)
-        self.assertEqual(higher.count("8099 requests"), 2)
-        self.assertIn("targeted 100 requests per second", higher)
-        self.assertNotIn("targeted 20", higher)
-        self.assertEqual(render(higher, self.data), higher)
-        self.data[KUBE]["metrics"].update(load_requests=40499, cold_requests=1500,
-                                           target_rps=500, actual_rps_x100=49999)
-        peak = render(higher, self.data)
-        self.assertEqual(peak.count("499.99 requests/s"), 2)
-        self.assertEqual(peak.count("40499 requests"), 2)
-        self.assertIn("targeted 500 requests per second", peak)
-        self.assertNotIn("targeted 100", peak)
-        self.assertEqual(render(peak, self.data), peak)
-        self.data[KUBE]["metrics"].update(load_requests=81000, cold_requests=3000,
-                                           target_rps=1000, actual_rps_x100=100000)
-        current = render(peak, self.data)
-        self.assertEqual(current.count("1000.00 requests/s"), 2)
-        self.assertEqual(current.count("81000 requests"), 2)
-        self.assertIn("targeted 1000 requests per second", current)
-        self.assertNotIn("targeted 500", current)
-        self.assertEqual(render(current, self.data), current)
+        previous = 20
+        for target, actual, count, cold in (
+                (100, 9999, 8099, 30), (500, 49999, 40499, 1500),
+                (1000, 100000, 81000, 3000), (2000, 199999, 161999, 6000)):
+            with self.subTest(target=target):
+                self.data[KUBE]["metrics"].update(load_requests=count, cold_requests=cold,
+                                                   target_rps=target, actual_rps_x100=actual)
+                text = render(text, self.data)
+                self.assertEqual(text.count(f"{actual / 100:.2f} requests/s"), 2)
+                self.assertEqual(text.count(f"{count} requests"), 2)
+                self.assertIn(f"targeted {target} requests per second", text)
+                self.assertNotIn(f"targeted {previous} requests per second", text)
+                self.assertIn(f"{cold} cold-start attempts", text)
+                self.assertEqual(render(text, self.data), text)
+                previous = target
 
     def test_new_data_replaces_both_old_links_and_counts(self):
         initial = render(self.text, self.data)

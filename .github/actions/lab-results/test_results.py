@@ -63,24 +63,18 @@ class ResultTests(unittest.TestCase):
         for detail in ("48/48 Service requests", "1620 requests", "first valid v1 response",
                        "0 errors", "81.000 s", "7 ms", "70 ms", "30 cold-start attempts"):
             self.assertIn(detail, loaded)
-        data["metrics"].update(load_requests=8099, target_rps=100, actual_rps_x100=9999)
-        higher = lab_markdown.render(validate(KUBE, data))
-        for detail in ("targeted 100 requests per second", "99.99 requests/s", "8099 requests",
-                       "48/48 Service requests", "0 errors", "30 cold-start attempts", "7 ms", "70 ms"):
-            self.assertIn(detail, higher)
-        self.assertNotIn("targeted 20", higher)
-        data["metrics"].update(load_requests=40499, cold_requests=1500,
-                               target_rps=500, actual_rps_x100=49999)
-        peak = lab_markdown.render(validate(KUBE, data))
-        for detail in ("targeted 500 requests per second", "499.99 requests/s", "40499 requests",
-                       "48/48 Service requests", "0 errors", "1500 cold-start attempts", "7 ms", "70 ms"):
-            self.assertIn(detail, peak)
-        data["metrics"].update(load_requests=81000, cold_requests=3000,
-                               target_rps=1000, actual_rps_x100=100000)
-        current = lab_markdown.render(validate(KUBE, data))
-        for detail in ("targeted 1000 requests per second", "1000.00 requests/s", "81000 requests",
-                       "48/48 Service requests", "0 errors", "3000 cold-start attempts", "7 ms", "70 ms"):
-            self.assertIn(detail, current)
+        for target, actual, count, cold in (
+                (100, 9999, 8099, 30), (500, 49999, 40499, 1500),
+                (1000, 100000, 81000, 3000), (2000, 199999, 161999, 6000)):
+            with self.subTest(target=target):
+                data["metrics"].update(load_requests=count, cold_requests=cold,
+                                       target_rps=target, actual_rps_x100=actual)
+                current = lab_markdown.render(validate(KUBE, data))
+                for detail in (f"targeted {target} requests per second", f"{actual / 100:.2f} requests/s",
+                               f"{count} requests", "48/48 Service requests", "0 errors",
+                               f"{cold} cold-start attempts", "7 ms", "70 ms"):
+                    self.assertIn(detail, current)
+                self.assertNotIn("targeted 20 requests per second", current)
 
     @patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch")
     @patch.object(ci, "api")

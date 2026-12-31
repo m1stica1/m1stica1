@@ -27,7 +27,7 @@ IMAGE = rf"python:{VERSION}-slim"
 KUBE_UNIT = dict(tests=int, python=VERSION, yaml=VERSION, ubuntu=UBUNTU)
 KUBE_KIND = dict(**KUBE_UNIT, kind=VERSION, kubectl=VERSION, kubernetes=VERSION, samples=int)
 KUBE_LOAD = dict(**KUBE_KIND, load_requests=int, load_ms=int, p95_ms=int, gap_ms=int, cold_requests=int)
-KUBE_TARGET_RPS = 1000
+KUBE_TARGET_RPS = 2000
 KUBE_MAX_SECONDS = 600
 SCHEMAS = {
     NETWORK: dict(tests=int, queries=int, alerts=int, sent=int, lost=int,
@@ -93,9 +93,9 @@ def validate(repo, metrics_dict):
             rate = data["actual_rps_x100"]
             # Saved runs keep their original bounds. New logs must match the current target.
             target = data["target_rps"]
-            require(target in (100, 500, KUBE_TARGET_RPS) and target * 95 <= rate <= target * 100.5,
+            require(target in (100, 500, 1000, KUBE_TARGET_RPS) and target * 95 <= rate <= target * 100.5,
                     "Unexpected load rate")
-            if target == KUBE_TARGET_RPS:
+            if target >= 1000:
                 require(data["load_ms"] <= KUBE_MAX_SECONDS * 1000 and
                         data["load_requests"] + data["cold_requests"] <= KUBE_MAX_SECONDS * target,
                         "Continuous load exceeds the trial window")
