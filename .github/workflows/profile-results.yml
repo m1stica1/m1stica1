@@ -1,0 +1,44 @@
+name: Refresh profile results
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/actions/lab-results/**'
+      - '.github/workflows/profile-results.yml'
+      - 'README.md'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-profile-results
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'm1stica1/m1stica1' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Test result collection and rendering
+        run: python3 -m unittest discover -s .github/actions/lab-results -v
+      - name: Read and validate all six public snapshots
+        run: python3 -I .github/actions/lab-results/profile_results.py
+      - name: Commit only a changed profile README
+        run: |
+          git add -- README.md
+          if git diff --cached --quiet; then
+            echo "Profile is already current."
+            exit 0
+          fi
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'docs: refresh verified results for the six pinned labs'
+          git push origin HEAD:main
