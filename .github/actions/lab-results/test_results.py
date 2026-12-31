@@ -75,6 +75,12 @@ class ResultTests(unittest.TestCase):
         for detail in ("targeted 500 requests per second", "499.99 requests/s", "40499 requests",
                        "48/48 Service requests", "0 errors", "1500 cold-start attempts", "7 ms", "70 ms"):
             self.assertIn(detail, peak)
+        data["metrics"].update(load_requests=81000, cold_requests=3000,
+                               target_rps=1000, actual_rps_x100=100000)
+        current = lab_markdown.render(validate(KUBE, data))
+        for detail in ("targeted 1000 requests per second", "1000.00 requests/s", "81000 requests",
+                       "48/48 Service requests", "0 errors", "3000 cold-start attempts", "7 ms", "70 ms"):
+            self.assertIn(detail, current)
 
     @patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch")
     @patch.object(ci, "api")

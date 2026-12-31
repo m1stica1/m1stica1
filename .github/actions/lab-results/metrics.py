@@ -27,7 +27,8 @@ IMAGE = rf"python:{VERSION}-slim"
 KUBE_UNIT = dict(tests=int, python=VERSION, yaml=VERSION, ubuntu=UBUNTU)
 KUBE_KIND = dict(**KUBE_UNIT, kind=VERSION, kubectl=VERSION, kubernetes=VERSION, samples=int)
 KUBE_LOAD = dict(**KUBE_KIND, load_requests=int, load_ms=int, p95_ms=int, gap_ms=int, cold_requests=int)
-KUBE_TARGET_RPS = 500
+KUBE_TARGET_RPS = 1000
+KUBE_MAX_SECONDS = 600
 SCHEMAS = {
     NETWORK: dict(tests=int, queries=int, alerts=int, sent=int, lost=int,
                   gap=float, ospf=float, bgp=float),
@@ -90,10 +91,14 @@ def validate(repo, metrics_dict):
                 "Request count cannot cover the measured interval")
         if "target_rps" in data:
             rate = data["actual_rps_x100"]
-            # Saved 100 rps runs keep their original bounds. New logs must match the current target.
+            # Saved runs keep their original bounds. New logs must match the current target.
             target = data["target_rps"]
-            require(target in (100, KUBE_TARGET_RPS) and target * 95 <= rate <= target * 100.5,
+            require(target in (100, 500, KUBE_TARGET_RPS) and target * 95 <= rate <= target * 100.5,
                     "Unexpected load rate")
+            if target == KUBE_TARGET_RPS:
+                require(data["load_ms"] <= KUBE_MAX_SECONDS * 1000 and
+                        data["load_requests"] + data["cold_requests"] <= KUBE_MAX_SECONDS * target,
+                        "Continuous load exceeds the trial window")
             # Duration rounds up to milliseconds, rate to the nearest hundredth.
             longest_us = data["load_ms"] * 1000
             shortest_us = longest_us - 999
@@ -161,7 +166,7 @@ def _load_metrics(line):
     match = re.fullmatch(
         rf"PASS: continuous load {KUBE_TARGET_RPS} rps, ([1-9][0-9]*)/\1 valid, 0 errors, "
         r"([0-9]+) ms, p95 ([0-9]+) ms, max gap ([0-9]+) ms, cold ([0-9]+)/([0-9]+), "
-        r"actual ([1-9][0-9]{1,2})\.([0-9]{2}) rps", line
+        r"actual ([1-9][0-9]{2,3})\.([0-9]{2}) rps", line
     )
     require(match, "Missing or invalid continuous load result")
     requests, duration, p95, gap, cold, total, whole, fraction = map(int, match.groups())
