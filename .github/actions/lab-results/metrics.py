@@ -26,10 +26,11 @@ UBUNTU = r"[0-9]{2}\.[0-9]{2}"
 IMAGE = rf"python:{VERSION}-slim"
 KUBE_UNIT = dict(tests=int, python=VERSION, yaml=VERSION, ubuntu=UBUNTU)
 KUBE_KIND = dict(**KUBE_UNIT, kind=VERSION, kubectl=VERSION, kubernetes=VERSION, samples=int)
+KUBE_LOAD = dict(**KUBE_KIND, load_requests=int, load_ms=int, p95_ms=int, gap_ms=int, cold_requests=int)
 SCHEMAS = {
     NETWORK: dict(tests=int, queries=int, alerts=int, sent=int, lost=int,
                   gap=float, ospf=float, bgp=float),
-    KUBE: dict(**KUBE_KIND, load_requests=int, load_ms=int, p95_ms=int, gap_ms=int, cold_requests=int),
+    KUBE: dict(**KUBE_LOAD, target_rps=int, actual_rps_x100=int),
     RELEASE: dict(tests=int, image=IMAGE, ubuntu=UBUNTU),
     ANSIBLE: dict(scenarios=int, reloads=int, ansible=VERSION, ubuntu=UBUNTU),
     HELPER: dict(tests=int, matrix=dict, browser_os=rf"Ubuntu {UBUNTU}"),
@@ -61,9 +62,9 @@ def validate(repo, metrics_dict):
     """Also check a saved snapshot before rendering it in the profile."""
     schema = SCHEMAS.get(repo) if isinstance(repo, str) else None
     data = metrics_dict
-    # Keep snapshots from before the live job and continuous load test readable.
+    # Snapshots from the original 20 rps trial lack measured rates.
     if repo == KUBE and type(data) is dict:
-        for legacy in (KUBE_UNIT, KUBE_KIND):
+        for legacy in (KUBE_UNIT, KUBE_KIND, KUBE_LOAD):
             if data.keys() == legacy.keys():
                 schema = legacy
     require(schema and type(data) is dict and data.keys() == schema.keys(), "Bad metric fields")
@@ -86,6 +87,15 @@ def validate(repo, metrics_dict):
         require(data["gap_ms"] <= 250, "Continuous load gap exceeded 250 ms")
         require(data["load_ms"] <= data["gap_ms"] * data["load_requests"],
                 "Request count cannot cover the measured interval")
+        if "target_rps" in data:
+            rate = data["actual_rps_x100"]
+            require(data["target_rps"] == 100 and 9500 <= rate <= 10050, "Unexpected load rate")
+            # Duration rounds up to milliseconds, rate to the nearest hundredth.
+            longest_us = data["load_ms"] * 1000
+            shortest_us = longest_us - 999
+            count_scaled = data["load_requests"] * 1_000_000 * 100
+            require(count_scaled / longest_us - 0.5 <= rate <= count_scaled / shortest_us + 0.5,
+                    "Measured rate does not match request count and duration")
     elif repo == ANSIBLE:
         require(data["scenarios"] == 3 and data["reloads"] == 1, "Unexpected acceptance result")
     elif repo == TERRAFORM:
@@ -145,13 +155,15 @@ def _network(policy, drill, report):
 
 def _load_metrics(line):
     match = re.fullmatch(
-        r"PASS: continuous load 20 rps, ([1-9][0-9]*)/\1 valid, 0 errors, "
-        r"([0-9]+) ms, p95 ([0-9]+) ms, max gap ([0-9]+) ms, cold ([0-9]+)/([0-9]+)", line
+        r"PASS: continuous load 100 rps, ([1-9][0-9]*)/\1 valid, 0 errors, "
+        r"([0-9]+) ms, p95 ([0-9]+) ms, max gap ([0-9]+) ms, cold ([0-9]+)/([0-9]+), "
+        r"actual ([1-9][0-9]{1,2})\.([0-9]{2}) rps", line
     )
     require(match, "Missing or invalid continuous load result")
-    requests, duration, p95, gap, cold, total = map(int, match.groups())
+    requests, duration, p95, gap, cold, total, whole, fraction = map(int, match.groups())
     require(requests + cold == total, "Inconsistent continuous request count")
-    return dict(load_requests=requests, load_ms=duration, p95_ms=p95, gap_ms=gap, cold_requests=cold)
+    return dict(load_requests=requests, load_ms=duration, p95_ms=p95, gap_ms=gap, cold_requests=cold,
+                target_rps=100, actual_rps_x100=whole * 100 + fraction)
 
 
 def _kind(log):

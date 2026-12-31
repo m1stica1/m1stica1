@@ -12,6 +12,13 @@ def _runtime(data):
     return f"{runtime}. {source} contained {warning}."
 
 
+def load_rates(m):
+    if "target_rps" not in m:
+        return "The continuous test targeted 20 requests per second."
+    return (f"The continuous test targeted {m['target_rps']} requests per second and averaged "
+            f"**{m['actual_rps_x100'] / 100:.2f} requests/s** after startup.")
+
+
 def render(data: dict) -> str:
     """Return Markdown without a heading, boundary comments or a trailing newline."""
     repo = data["repo"]
@@ -65,8 +72,10 @@ def render(data: dict) -> str:
                 f"({samples} per phase, in order v1 → v2 → v2 → v2)."
             )
             if "load_requests" in m:
+                intro = (f"{load_rates(m)} It counted" if "target_rps" in m else
+                         "The continuous test targeted 20 requests per second and counted")
                 blocks.append(
-                    "The continuous test targeted 20 requests per second and counted "
+                    f"{intro} "
                     f"{m['cold_requests']} cold-start attempts separately. From the first valid "
                     f"v1 response through rollback, **{m['load_requests']} requests completed with "
                     f"0 errors** in {m['load_ms'] / 1000:.3f} s. The p95 latency was "

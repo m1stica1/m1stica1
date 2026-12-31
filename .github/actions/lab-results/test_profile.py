@@ -71,11 +71,19 @@ class ProfileTests(unittest.TestCase):
         self.data[KUBE]["metrics"].update(load_requests=1620, load_ms=81000, p95_ms=7,
                                            gap_ms=70, cold_requests=30)
         text = render(legacy, self.data)
+        self.assertIn("targeted 20 requests per second. It counted", text)
         for detail in ("48/48 Service requests", "1620 requests", "30 cold-start attempts",
                        "first valid v1 response", "7 ms p95", "70 ms", "0 errors", "81.000 s"):
             self.assertIn(detail, text)
         self.assertEqual(text.count("/kubernetes-rollout-lab/actions/runs/2/job/"), 2)
         self.assertEqual(render(text, self.data), text)
+        self.data[KUBE]["metrics"].update(load_requests=8099, target_rps=100, actual_rps_x100=9999)
+        higher = render(text, self.data)
+        self.assertEqual(higher.count("99.99 requests/s"), 2)
+        self.assertEqual(higher.count("8099 requests"), 2)
+        self.assertIn("targeted 100 requests per second", higher)
+        self.assertNotIn("targeted 20", higher)
+        self.assertEqual(render(higher, self.data), higher)
 
     def test_new_data_replaces_both_old_links_and_counts(self):
         initial = render(self.text, self.data)
