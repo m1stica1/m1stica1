@@ -8,12 +8,12 @@ I'm **Nikita**, a systems administrator with **3+ years in IT**. I manage Linux 
 
 <!-- ci:summary:start -->
 
-**11 of 11 jobs passed** across six projects. The table shows the latest successful test runs on `main` (UTC). [Updated hourly](https://github.com/m1stica1/m1stica1/actions/workflows/profile-results.yml).
+**12 of 12 jobs passed** across six projects. The table shows the latest successful test runs on `main` (UTC). [Updated hourly](https://github.com/m1stica1/m1stica1/actions/workflows/profile-results.yml).
 
 | Project | Verified result | GitHub Actions |
 | --- | --- | --- |
 | [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab) | **17 tests passed.** Both branches reached the service via the backup ISP in **0.690 s**. | [Run #3](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52918460776)<br>2026-12-31 |
-| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | The Bash syntax check and **28 tests** for HTTP responses, manifests and rollout state passed. | [Run #5](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52920184690)<br>2026-12-31 |
+| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | **28 tests passed.** In kind, **48/48 Service requests** returned the expected version across four rollout phases. | [Run #7](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52921764224)<br>2026-12-31 |
 | [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab) | **6 tests passed.** HTTP 503 blocked v3. Rollback restored v1. | [Run #5](https://github.com/m1stica1/devops-release-lab/actions/runs/52918305014)<br>2026-12-31 |
 | [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab) | **3 scenarios passed** with 1 reload. Reapplying v2 changed nothing. | [Run #5](https://github.com/m1stica1/ansible-config-lab/actions/runs/52918469615)<br>2026-12-31 |
 | [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | **40 tests passed** in each of 3 Python environments. Chromium verified filtered exports. | [Run #6](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52918473329)<br>2026-12-31 |
@@ -63,7 +63,7 @@ What happens when a new Pod starts but fails its readiness probe? I rolled out t
 
 <!-- ci:kubernetes-rollout-lab:start -->
 
-The [GitHub Actions job](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52920184690/job/163838134060) passed the Bash syntax check and **28 tests** with Python 3.12.16. It used loopback HTTP and simulated Kubernetes API responses. The table below shows a separate run in kind.
+The [test job](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52921764224/job/163843327572) passed the Bash syntax check and **28 tests**. The [live kind job](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/52921764224/job/163843427220) ran Kubernetes 1.37.0. When v3 returned **HTTP 503**, all 12 Service requests in that phase still reached v2. The job verified rollback and cleanup. The table below records a separate local run.
 
 <!-- ci:kubernetes-rollout-lab:end -->
 
