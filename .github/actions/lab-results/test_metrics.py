@@ -22,7 +22,7 @@ PASS: direct v3 Pod /healthz returned HTTP 503 with unhealthy v3 payload
 PASS: 12/12 Service requests served v2
 deployment.apps/demo rolled back
 PASS: 12/12 Service requests served v2
-PASS: continuous load 2000 rps, 161999/161999 valid, 0 errors, 81000 ms, p95 7 ms, max gap 70 ms, cold 6000/167999, actual 1999.99 rps
+PASS: continuous load 5000 rps, 404999/404999 valid, 0 errors, 81000 ms, p95 7 ms, max gap 70 ms, cold 15000/419999, actual 4999.99 rps
 PASS: healthy image rollout, failed readiness gate, Service checks, explicit rollback
 PASS: kind cluster, temporary kubeconfig and lab image tags removed"""
 
@@ -43,8 +43,8 @@ class MetricTests(unittest.TestCase):
         old_load = dict(**live, load_requests=1620, load_ms=81000, p95_ms=7, gap_ms=70, cold_requests=30)
         self.assertEqual(m.validate(m.KUBE, old_load), old_load)
         self.assertEqual(m.collect(m.KUBE, jobs),
-                         dict(**live, load_requests=161999, load_ms=81000, p95_ms=7, gap_ms=70,
-                              cold_requests=6000, target_rps=2000, actual_rps_x100=199999))
+                         dict(**live, load_requests=404999, load_ms=81000, p95_ms=7, gap_ms=70,
+                              cold_requests=15000, target_rps=5000, actual_rps_x100=499999))
         with self.assertRaises(ValueError):
             m.validate(m.KUBE, dict(**old, samples=12))
         with self.assertRaises(ValueError):
@@ -75,18 +75,18 @@ class MetricTests(unittest.TestCase):
                 m.collect(m.KUBE, {**jobs, "kind-rollout": bad})
 
     def test_kind_load_counts_cold_start_separately_and_rejects_bad_evidence(self):
-        jobs = {"unit-and-manifest": UNIT, "kind-rollout": KIND.replace("6000/167999", "0/161999")}
+        jobs = {"unit-and-manifest": UNIT, "kind-rollout": KIND.replace("15000/419999", "0/404999")}
         metrics = m.collect(m.KUBE, jobs)
         self.assertEqual(metrics["cold_requests"], 0)
-        for before, after in (("2000 rps", "20 rps"), ("161999/161999", "161998/161999"),
-                              ("0 errors", "1 errors"), ("6000/167999", "6000/168000"),
-                              (", actual 1999.99 rps", ""), ("1999.99", "1999.9"), ("1999.99", "1999.00"),
+        for before, after in (("5000 rps", "20 rps"), ("404999/404999", "404998/404999"),
+                              ("0 errors", "1 errors"), ("15000/419999", "15000/420000"),
+                              (", actual 4999.99 rps", ""), ("4999.99", "4999.9"), ("4999.99", "4999.00"),
                               ("p95 7", "p95 0"), ("gap 70", "gap 251"),
                               ("81000 ms", "0 ms"), ("gap 70", "gap 0")):
             with self.subTest(change=after), self.assertRaises(ValueError):
                 m.collect(m.KUBE, {**jobs, "kind-rollout": KIND.replace(before, after)})
         for bad in ({"load_requests": True}, {"cold_requests": -1}, {"gap_ms": 251},
-                    {"target_rps": 20}, {"target_rps": 2000.0}, {"actual_rps_x100": "199999"},
+                    {"target_rps": 20}, {"target_rps": 5000.0}, {"actual_rps_x100": "499999"},
                     {"load_ms": 0}, {"p95_ms": "7"}):
             with self.subTest(change=bad), self.assertRaises(ValueError):
                 m.validate(m.KUBE, {**metrics, **bad})
@@ -97,45 +97,57 @@ class MetricTests(unittest.TestCase):
     def test_previous_target_allowed_only_in_saved_snapshots(self):
         data = m.collect(m.KUBE, {"unit-and-manifest": UNIT, "kind-rollout": KIND})
         for target, rate, count, cold in (
-                (100, 9999, 8099, 150), (500, 49999, 40499, 1500), (1000, 99999, 80999, 3000)):
-            old_log = (KIND.replace("2000 rps", f"{target} rps")
-                       .replace("161999/161999", f"{count}/{count}")
-                       .replace("6000/167999", f"{cold}/{count + cold}")
-                       .replace("1999.99", f"{rate / 100:.2f}"))
+                (100, 9999, 8099, 150), (500, 49999, 40499, 1500),
+                (1000, 99999, 80999, 3000), (2000, 199999, 161999, 6000)):
+            old_log = (KIND.replace("5000 rps", f"{target} rps")
+                       .replace("404999/404999", f"{count}/{count}")
+                       .replace("15000/419999", f"{cold}/{count + cold}")
+                       .replace("4999.99", f"{rate / 100:.2f}"))
             with self.assertRaises(ValueError):
                 m.collect(m.KUBE, {"unit-and-manifest": UNIT, "kind-rollout": old_log})
             old = dict(data, target_rps=target, actual_rps_x100=rate, load_requests=count, cold_requests=cold)
             self.assertEqual(m.validate(m.KUBE, old), old)
-            with self.assertRaisesRegex(ValueError, "cannot cover"):
-                m.validate(m.KUBE, dict(old, gap_ms=1))
+            if count < old["load_ms"]:
+                with self.assertRaisesRegex(ValueError, "cannot cover"):
+                    m.validate(m.KUBE, dict(old, gap_ms=1))
 
     def test_kind_four_digit_rate_and_full_trial_window(self):
-        log = (KIND.replace("161999/161999", "1200000/1200000").replace("81000 ms", "600000 ms")
-               .replace("6000/167999", "0/1200000").replace("1999.99", "2000.00"))
+        log = (KIND.replace("404999/404999", "3000000/3000000").replace("81000 ms", "600000 ms")
+               .replace("15000/419999", "0/3000000").replace("4999.99", "5000.00"))
         row = m.collect(m.KUBE, {"unit-and-manifest": UNIT, "kind-rollout": log})
-        self.assertEqual(row["actual_rps_x100"], 200000)
-        previous = dict(row, load_requests=600000, target_rps=1000, actual_rps_x100=100000)
-        for sample in (previous, row):
+        self.assertEqual(row["actual_rps_x100"], 500000)
+        for target in (1000, 2000, 5000):
+            sample = dict(row, load_requests=600 * target, target_rps=target, actual_rps_x100=100 * target)
             self.assertEqual(m.validate(m.KUBE, sample), sample)
             for change in (dict(load_ms=600001), dict(cold_requests=1)):
                 with self.assertRaisesRegex(ValueError, "trial window"):
                     m.validate(m.KUBE, sample | change)
 
     def test_kind_publisher_checks_combined_rate(self):
-        for count, rate in ((153900, "1900.00"), (153899, "1899.99")):
-            log = (KIND.replace("161999/161999", f"{count}/{count}")
-                   .replace("6000/167999", f"6000/{6000 + count}").replace("1999.99", rate))
+        for count, rate in ((384750, "4750.00"), (384749, "4749.99")):
+            log = (KIND.replace("404999/404999", f"{count}/{count}")
+                   .replace("15000/419999", f"15000/{15000 + count}").replace("4999.99", rate))
             jobs = {"unit-and-manifest": UNIT, "kind-rollout": log}
-            if count == 153900:
-                self.assertEqual(m.collect(m.KUBE, jobs)["actual_rps_x100"], 190000)
+            if count == 384750:
+                self.assertEqual(m.collect(m.KUBE, jobs)["actual_rps_x100"], 475000)
             else:
                 with self.assertRaisesRegex(ValueError, "Unexpected load rate"):
                     m.collect(m.KUBE, jobs)
 
+    def test_kind_rejects_multiple_client_summaries_instead_of_one_aggregate(self):
+        combined = next(line for line in KIND.splitlines() if line.startswith("PASS: continuous load"))
+        client = ("PASS: continuous load 500 rps, 40500/40500 valid, 0 errors, 81000 ms, "
+                  "p95 7 ms, max gap 70 ms, cold 1500/42000, actual 500.00 rps")
+        for summaries in ([client] * 10, [combined, client]):
+            log = KIND.replace(combined, "\n".join(summaries))
+            with self.assertRaisesRegex(ValueError, "ambiguous evidence"):
+                m.collect(m.KUBE, {"unit-and-manifest": UNIT, "kind-rollout": log})
+
     def test_kind_rate_respects_thresholds_and_duration_rounding(self):
         data = m.collect(m.KUBE, {"unit-and-manifest": UNIT, "kind-rollout": KIND})
         for target, low, high in (
-                (100, 9500, 10050), (500, 47500, 50250), (1000, 95000, 100500), (2000, 190000, 201000)):
+                (100, 9500, 10050), (500, 47500, 50250), (1000, 95000, 100500),
+                (2000, 190000, 201000), (5000, 475000, 502500)):
             for rate in (low, target * 100, high, low - 1, high + 1):
                 row = dict(data, target_rps=target, load_ms=100000, load_requests=rate, actual_rps_x100=rate)
                 if low <= rate <= high:
@@ -151,7 +163,9 @@ class MetricTests(unittest.TestCase):
         self.assertEqual(m.validate(m.KUBE, rounded), rounded)
         rounded = dict(data, target_rps=1000, load_ms=80001, load_requests=80000, actual_rps_x100=100000)
         self.assertEqual(m.validate(m.KUBE, rounded), rounded)
-        rounded = dict(data, load_ms=80001, load_requests=160000, actual_rps_x100=200000)
+        rounded = dict(data, target_rps=2000, load_ms=80001, load_requests=160000, actual_rps_x100=200000)
+        self.assertEqual(m.validate(m.KUBE, rounded), rounded)
+        rounded = dict(data, load_ms=80001, load_requests=400000, actual_rps_x100=500000)
         self.assertEqual(m.validate(m.KUBE, rounded), rounded)
         for field in ("target_rps", "actual_rps_x100"):
             with self.assertRaises(ValueError):

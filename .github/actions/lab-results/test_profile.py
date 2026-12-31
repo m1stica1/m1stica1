@@ -80,7 +80,8 @@ class ProfileTests(unittest.TestCase):
         previous = 20
         for target, actual, count, cold in (
                 (100, 9999, 8099, 30), (500, 49999, 40499, 1500),
-                (1000, 100000, 81000, 3000), (2000, 199999, 161999, 6000)):
+                (1000, 100000, 81000, 3000), (2000, 199999, 161999, 6000),
+                (5000, 499999, 404999, 15000)):
             with self.subTest(target=target):
                 self.data[KUBE]["metrics"].update(load_requests=count, cold_requests=cold,
                                                    target_rps=target, actual_rps_x100=actual)
