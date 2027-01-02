@@ -13,7 +13,7 @@ I'm **Nikita**, a systems administrator with **3+ years in IT**. I manage Linux 
 | Project | Verified result | GitHub Actions |
 | --- | --- | --- |
 | [Enterprise Network Lab](https://github.com/m1stica1/enterprise-network-lab) | **17 tests passed.** Both branches reached the service via the backup ISP in **0.690 s**. | [Run #3](https://github.com/m1stica1/enterprise-network-lab/actions/runs/52918460776)<br>2026-12-31 |
-| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | **117 tests passed.** The Service handled **414948 requests with 0 errors** at 4999.51 requests/s from the first valid v1 through rollback. | [Run #39](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/53126333861)<br>2027-01-01 |
+| [Kubernetes Rollout Lab](https://github.com/m1stica1/kubernetes-rollout-lab) | **180 tests passed.** The Service handled **413698 requests with 0 errors** at 4999.81 requests/s from the first valid v1 through rollback. | [Run #45](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/53222862038)<br>2027-01-02 |
 | [DevOps Release Lab](https://github.com/m1stica1/devops-release-lab) | **6 tests passed.** HTTP 503 blocked v3. Rollback restored v1. | [Run #5](https://github.com/m1stica1/devops-release-lab/actions/runs/52918305014)<br>2026-12-31 |
 | [Ansible Config Lab](https://github.com/m1stica1/ansible-config-lab) | **3 scenarios passed** with 1 reload. Reapplying v2 changed nothing. | [Run #5](https://github.com/m1stica1/ansible-config-lab/actions/runs/52918469615)<br>2026-12-31 |
 | [Helper for SysAdmins](https://github.com/m1stica1/Helper-for-SysAdmins) | **40 tests passed** in each of 3 Python environments. Chromium verified filtered exports. | [Run #6](https://github.com/m1stica1/Helper-for-SysAdmins/actions/runs/52918473329)<br>2026-12-31 |
@@ -63,9 +63,9 @@ What happens when a new Pod starts but fails its readiness probe? I rolled out t
 
 <!-- ci:kubernetes-rollout-lab:start -->
 
-The [test job](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/53126333861/job/164512676308) passed the Bash syntax check and **117 tests**. The [live kind job](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/53126333861/job/164512744427) verified **48/48 Service requests** across four phases on Kubernetes 1.37.0. When v3 returned **HTTP 503**, the Service kept routing to v2.
+The [test job](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/53222862038/job/164817463278) passed the Bash syntax check and **180 tests**. The [live kind job](https://github.com/m1stica1/kubernetes-rollout-lab/actions/runs/53222862038/job/164817570449) verified **48/48 Service requests** across four phases on Kubernetes 1.37.0. When v3 returned **HTTP 503**, the Service kept routing to v2.
 
-The continuous test targeted 5000 requests per second and averaged **4999.51 requests/s** after startup. It counted 8593 cold-start attempts separately. From the first valid v1 response through rollback, **414948 requests** completed in 82.998 s with **0 errors** and **1 ms p95 latency**. The longest gap between request starts across the run was 8 ms. The table below records a separate local run.
+The continuous test targeted 5000 requests per second and averaged **4999.81 requests/s** after startup. It counted 14270 cold-start attempts separately. From the first valid v1 response through rollback, **413698 requests** completed in 82.743 s with **0 errors** and **1 ms p95 latency**. The longest gap between request starts across the run was 3 ms. The table below records a separate local run.
 
 <!-- ci:kubernetes-rollout-lab:end -->
 
